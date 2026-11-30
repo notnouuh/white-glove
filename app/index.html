@@ -191,7 +191,8 @@ function perDay(items,f,r){const by={};items.filter(x=>inR(x.date,r)).forEach(x=
 const ACCTS=[['all','All Accounts'],['401k','401(k)'],['roth','Roth IRA'],['brok','Brokerage']];
 const ACK={'401k':'401(k)',roth:'Roth IRA',brok:'Brokerage',ira:'Traditional IRA',hsa:'HSA',other:'Other investment'};const ACL=()=>(S.acl||[]).map(a=>({id:String(a.id),name:esc(a.name)+(a.last4?' #x'+esc(a.last4):'')}));const acctName=k=>{const a=(S.acl||[]).find(x=>String(x.id)==String(k));return a?esc(a.name)+(a.last4?' #x'+esc(a.last4):''):(ACN[k]||'Unassigned')};
 const acctOf=x=>x.acct||'brok',acctNorm=v=>{const t=String(v||'').toLowerCase();return /401|403|retire/.test(t)?'401k':/roth|ira/.test(t)?'roth':'brok'},ACN=Object.fromEntries(ACCTS);
-const PLANPX={VLXVX:52.09},pxOf=x=>{const k=((S.acl||[]).find(a=>String(a.id)==String(x.acct))||{}).kind;if(k=='401k'&&PLANPX[x.t])return PLANPX[x.t];const q=(S.quotes||{})[x.t];return q&&q.p>0?q.p:x.px},prevOf=x=>{const k=((S.acl||[]).find(a=>String(a.id)==String(x.acct))||{}).kind;if(k=='401k'&&PLANPX[x.t])return 0;const q=(S.quotes||{})[x.t];return q&&q.prev>0?q.prev:0};
+const PLANPX={VLXVX:{d:'2026-11-27',p:52.09}},isPlan=x=>{const k=((S.acl||[]).find(a=>String(a.id)==String(x.acct))||{}).kind;return k=='401k'&&PLANPX[x.t]?PLANPX[x.t]:null},planPx=(x,l)=>{const pl=isPlan(x),a=pl&&((S.planb||{})[x.t]||{}).a;return a>0&&l>0?pl.p*l/a:pl.p},pxOf=x=>{const pl=isPlan(x),q=(S.quotes||{})[x.t];if(pl)return planPx(x,q&&q.p);return q&&q.p>0?q.p:x.px},prevOf=x=>{const q=(S.quotes||{})[x.t],pl=isPlan(x);if(pl)return q&&q.prev>0&&((S.planb||{})[x.t]||{}).a>0?planPx(x,q.prev):0;return q&&q.prev>0?q.prev:0};
+let PXFN=(t,r)=>wg.pxChart(t,r);async function loadPlan(){const ts=[...new Set(S.hold.filter(h=>isPlan(h)).map(h=>h.t))];S.planb=S.planb||{};let ch=0;await Promise.all(ts.map(async t=>{const d=PLANPX[t].d;if((S.planb[t]||{}).d==d&&S.planb[t].a>0)return;try{const r=await PXFN(t,'6mo');if(!r||!r.c)return;let a=0;r.t.forEach((ms,k)=>{const ds=new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/New_York'});if(ds<=d)a=r.c[k]});if(a>0){S.planb[t]={d,a};ch=1}}catch(e){}}));if(ch){save();if(tab=='inv')render()}}
 const dayOne=x=>{const p=prevOf(x),px=pxOf(x),q=(S.quotes||{})[x.t],t=q&&q.at>0?(d=>d<=today()?d:today())(dstr(new Date(q.at))):today();if(!x.lots)return p?x.sh*(px-p):0;return x.lots.reduce((s,l)=>l.date>=t&&l.cost?s+l.sh*(px-l.cost):p?s+l.sh*(px-p):s,0)};
 const dayChg=(L)=>(L||S.hold).reduce((s,x)=>s+dayOne(x),0);
 const portVal=L=>(L||S.hold).reduce((s,x)=>s+x.sh*pxOf(x),0),portCost=L=>(L||S.hold).reduce((s,x)=>s+x.sh*x.cost,0);
@@ -405,7 +406,7 @@ async function refreshPx(quiet){const t=[...new Set(S.hold.map(h=>h.t))];if(!t.l
  try{const q=await wg.pxGet(t),n=Object.keys(q||{}).length;if(n){S.quotes=Object.assign(S.quotes||{},q);S.pxAt=Date.now();S.hold.forEach(h=>{if(h.lots&&S.quotes[h.t]&&S.quotes[h.t].p>0){let c=0;h.lots.forEach(l=>{if(!l.cost){l.cost=S.quotes[h.t].p;c=1}});if(c)lotSum(h)}});save()}
   if(!quiet)toast(n?`Updated ${n} of ${t.length} prices`:'Couldn\u2019t reach market data. Check your connection.');
   const ae=document.activeElement;if(n&&(tab=='inv'||tab=='overview')&&!(ae&&ae.closest&&ae.closest('#main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))render()}
- catch(e){if(!quiet)toast('Couldn\u2019t reach market data.')}pxBusy=false;loadYtd()}
+ catch(e){if(!quiet)toast('Couldn\u2019t reach market data.')}pxBusy=false;loadYtd();loadPlan()}
 setInterval(()=>{if(!document.hidden&&$('#lock').hidden)refreshPx(true)},300000);
 
 /* ---------- live charts ---------- */
