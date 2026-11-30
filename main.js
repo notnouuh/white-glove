@@ -203,7 +203,7 @@ ipcMain.handle('px:get', async (_e, list) => {
 
 /* ---- live charts (public data) ---- */
 const UA = { 'user-agent': 'Mozilla/5.0' };
-const RMAP = { '1d': ['1d', '5m'], '5d': ['5d', '30m'], '1mo': ['1mo', '1d'], '6mo': ['6mo', '1d'], '1y': ['1y', '1d'], '5dd': ['5d', '1d'] };
+const RMAP = { '1d': ['1d', '5m'], '5d': ['5d', '30m'], '1mo': ['1mo', '1d'], '6mo': ['6mo', '1d'], '1y': ['1y', '1d'], '5dd': ['5d', '1d'], ytd: ['ytd', '1d'] };
 const cleanSym = s => String(s || '').toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '');
 ipcMain.handle('px:chart', async (_e, sym, range) => {
   try {
