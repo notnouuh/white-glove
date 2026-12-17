@@ -230,10 +230,10 @@ let CALM=0;const CALC=['#2f6bff','#00c2c7','#5b4bff','#ff8a3d','#e5484d','#2fa36
 const calArr=()=>{if(Array.isArray(S.cal)){S.cev=(S.cev||[]).concat(S.cal);S.cal={}}if(!Array.isArray(S.cev))S.cev=[];return S.cev};
 const calEv=d=>calArr().filter(e=>e.d==d).sort((a,b)=>(a.tm||'99:99').localeCompare(b.tm||'99:99'));
 const calTm=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number),ap=h>=12?'p':'a';return ((h%12)||12)+(m?':'+pad(m):'')+ap};
-function calBody(){const n=new Date(),b=new Date(n.getFullYear(),n.getMonth()+CALM,1),y=b.getFullYear(),m=b.getMonth(),dim=new Date(y,m+1,0).getDate(),off=(b.getDay()+6)%7,rows=Math.ceil((off+dim)/7),lim=rows>=5?2:3,tk=today(),cells=[];
+function calBody(){const n=new Date(),b=new Date(n.getFullYear(),n.getMonth()+CALM,1),y=b.getFullYear(),m=b.getMonth(),dim=new Date(y,m+1,0).getDate(),off=b.getDay(),rows=Math.ceil((off+dim)/7),lim=rows>=5?2:3,tk=today(),cells=[];
  for(let i=0;i<off;i++)cells.push('<div></div>');
  for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ev=calEv(k);cells.push(`<div class="lcd calc${k==tk?' td':''}" data-calday="${k}" title="Add or edit events"><div class="lcn"><span>${d}</span></div>${ev.slice(0,lim).map(e=>{const c=CALC[e.c]||CALC[0];return `<div class="calev" style="border-color:${c};background:${c}22">${e.tm?'<span style="color:var(--mut)">'+calTm(e.tm)+'</span> ':''}${esc(e.t)}</div>`}).join('')}${ev.length>lim?`<div class="calmore">+${ev.length-lim} more</div>`:''}</div>`)}
- return `<div class="fill" style="display:flex;flex-direction:column;gap:4px"><div class="lcg" style="gap:4px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="lch">${x}</div>`).join('')}</div><div class="lcg" style="flex:1;min-height:0;gap:4px;grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells.join('')}</div></div>`}
+ return `<div class="fill" style="display:flex;flex-direction:column;gap:4px"><div class="lcg" style="gap:4px">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="lch">${x}</div>`).join('')}</div><div class="lcg" style="flex:1;min-height:0;gap:4px;grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells.join('')}</div></div>`}
 const DEF={
  bal:{t:'Total balance',w:'s',body:()=>{const cash=sumA(S.tx.filter(x=>x.type=='in'))-sumA(S.tx.filter(x=>x.type=='out')),v=portVal();return stat(usd(cash+v),'')}},
  port:{t:'Portfolio',w:'s',body:()=>{const v=portVal(),g=v-portCost();return stat(usd(v),'',g>=0?'good':'bad')}},
