@@ -185,6 +185,23 @@ ipcMain.handle('sum:fetch', async (_e, id, ranges) => {
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
 
+/* ---- weather (Open-Meteo, public data, no account) ---- */
+ipcMain.handle('wx:find', async (_e, q) => {
+  try {
+    const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(String(q || '').slice(0, 60)));
+    const j = await r.json(), c = j && j.results && j.results[0];
+    return c ? { name: [c.name, c.admin1 || c.country].filter(Boolean).join(', '), lat: c.latitude, lon: c.longitude } : null;
+  } catch { return null; }
+});
+ipcMain.handle('wx:get', async (_e, lat, lon) => {
+  try {
+    lat = +lat; lon = +lon; if (!isFinite(lat) || !isFinite(lon)) return null;
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5');
+    const j = await r.json();
+    return j && j.current && j.daily ? { current: j.current, daily: j.daily } : null;
+  } catch { return null; }
+});
+
 /* ---- live market prices (public data, no account) ---- */
 ipcMain.handle('px:get', async (_e, list) => {
   const out = {}, syms = [...new Set((list || []).map(s => String(s).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '')).filter(Boolean))].slice(0, 60);

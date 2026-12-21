@@ -24,6 +24,8 @@ contextBridge.exposeInMainWorld('wg', {
   gSignout: () => ipcRenderer.invoke('g:signout'),
   sumFetch: (id, ranges) => ipcRenderer.invoke('sum:fetch', id, ranges),
   pxGet: l => ipcRenderer.invoke('px:get', l),
+  wxFind: q => ipcRenderer.invoke('wx:find', q),
+  wxGet: (a, b) => ipcRenderer.invoke('wx:get', a, b),
   pxChart: (s, r) => ipcRenderer.invoke('px:chart', s, r),
   pxInfo: s => ipcRenderer.invoke('px:info', s),
   pxFund: s => ipcRenderer.invoke('px:fund', s),
