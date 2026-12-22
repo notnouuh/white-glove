@@ -1,6 +1,9 @@
 'use strict';
 /* ---------- lock screen ---------- */
 const rs=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+async function hp2(p,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('wg2:'+s),iterations:250000},k,256);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+async function pwOk(pw){const P=S.profile||{};if(!P.hash)return false;if(P.v==2)return await hp2(pw,P.salt)==P.hash;if(await hp(pw,P.salt)!=P.hash)return false;try{P.salt=rs();P.hash=await hp2(pw,P.salt);P.v=2;save()}catch(e){}return true}
+async function pwSet(pw){const P=S.profile=S.profile||{};P.salt=rs();P.hash=await hp2(pw,P.salt);P.v=2}
 async function hp(p,s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+':'+p));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const ch of s+':'+p)h=(h*33^ch.charCodeAt(0))>>>0;return 'f'+h}}
 const wfT=hm=>{if(!hm)return 'None';const[h,m]=hm.split(':').map(Number);return ((h+11)%12+1)+':'+pad(m)+' '+(h>=12?'PM':'AM')},
 wfD=k=>{const d=fdt(k);if(!d)return '';const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),df=Math.round((d-t0)/864e5);return df==0?'Today':df==1?'Tomorrow':df==-1?'Yesterday':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:d.getFullYear()==n.getFullYear()?undefined:'numeric'})},

@@ -30,6 +30,7 @@ function saveState() {
 const trusted = e => { try { return new URL(e.senderFrame.url).protocol === 'file:'; } catch { return false; } };
 const _h = ipcMain.handle.bind(ipcMain);
 ipcMain.handle = (ch, fn) => _h(ch, (e, ...a) => trusted(e) ? fn(e, ...a) : null);
+const tfetch = (u, o = {}, ms = 15000) => fetch(u, Object.assign({ signal: AbortSignal.timeout(ms) }, o));
 const atomicWrite = (f, data) => { const t = f + '.tmp'; fs.writeFileSync(t, data); fs.renameSync(t, f); };
 function create() {
   const st = process.env.WG_SHOT ? null : loadState();
@@ -92,7 +93,7 @@ const gForm = o => ({ method: 'POST', headers: { 'content-type': 'application/x-
 async function gAccess() {
   if (gTok.t && Date.now() < gTok.exp - 60000) return gTok.t;
   const g = gGet(); if (!g.rt) throw new Error('Not signed in to Google.');
-  const r = await fetch('https://oauth2.googleapis.com/token', gForm({ client_id: g.cid, client_secret: g.sec || '', refresh_token: g.rt, grant_type: 'refresh_token' }));
+  const r = await tfetch('https://oauth2.googleapis.com/token', gForm({ client_id: g.cid, client_secret: g.sec || '', refresh_token: g.rt, grant_type: 'refresh_token' }));
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { if (j.error === 'invalid_grant') { delete g.rt; gPut(g); } throw new Error(j.error_description || j.error || 'Google sign-in failed'); }
   gTok = { t: j.access_token, exp: Date.now() + j.expires_in * 1000 }; return gTok.t;
@@ -127,7 +128,7 @@ ipcMain.handle('g:signin', async () => {
       });
       to = setTimeout(() => { srv.close(); reject(new Error('Sign-in timed out.')); }, 180000);
     });
-    const r = await fetch('https://oauth2.googleapis.com/token', gForm({ code, client_id: g.cid, client_secret: g.sec || '', code_verifier: ver, redirect_uri: redir, grant_type: 'authorization_code' }));
+    const r = await tfetch('https://oauth2.googleapis.com/token', gForm({ code, client_id: g.cid, client_secret: g.sec || '', code_verifier: ver, redirect_uri: redir, grant_type: 'authorization_code' }));
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.refresh_token) return { ok: false, error: j.error_description || j.error || 'Google didn’t return a sign-in. Try again.' };
     g.rt = j.refresh_token; g.scope = 'ro'; gTok = { t: j.access_token, exp: Date.now() + j.expires_in * 1000 };
@@ -143,7 +144,7 @@ ipcMain.handle('sum:fetch', async (_e, id, ranges) => {
     const u = 'https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values:batchGet?valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS&' + ranges.map(r => 'ranges=' + encodeURIComponent(r)).join('&');
     for (let a = 0; a < 2; a++) {
       const t = await gAccess();
-      const r = await fetch(u, { headers: { authorization: 'Bearer ' + t } });
+      const r = await tfetch(u, { headers: { authorization: 'Bearer ' + t } });
       if (r.status === 401 && a === 0) { gTok = { t: '', exp: 0 }; continue; }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) return { ok: false, error: r.status === 404 ? 'Sheet not found. Check the link.' : r.status === 400 ? 'Couldn\u2019t read those cells. Check the tab name and cell addresses.' : r.status === 403 ? 'This Google account can\u2019t open that sheet (or the Sheets API is off for your project).' : (j.error && j.error.message) || ('Google error ' + r.status) };
@@ -155,7 +156,7 @@ ipcMain.handle('sum:fetch', async (_e, id, ranges) => {
 /* ---- weather (Open-Meteo, public data, no account) ---- */
 ipcMain.handle('wx:find', async (_e, q) => {
   try {
-    const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(String(q || '').slice(0, 60)));
+    const r = await tfetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(String(q || '').slice(0, 60)));
     const j = await r.json(), c = j && j.results && j.results[0];
     return c ? { name: [c.name, c.admin1 || c.country].filter(Boolean).join(', '), lat: c.latitude, lon: c.longitude } : null;
   } catch { return null; }
@@ -163,7 +164,7 @@ ipcMain.handle('wx:find', async (_e, q) => {
 ipcMain.handle('wx:get', async (_e, lat, lon) => {
   try {
     lat = +lat; lon = +lon; if (!isFinite(lat) || !isFinite(lon)) return null;
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5');
+    const r = await tfetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5');
     const j = await r.json();
     return j && j.current && j.daily ? { current: j.current, daily: j.daily } : null;
   } catch { return null; }
@@ -174,11 +175,11 @@ ipcMain.handle('px:get', async (_e, list) => {
   const out = {}, syms = [...new Set((list || []).map(s => String(s).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '')).filter(Boolean))].slice(0, 60);
   await Promise.all(syms.map(async t => {
     try {
-      const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(t) + '?range=1d&interval=1d', { headers: { 'user-agent': 'Mozilla/5.0' } });
+      const r = await tfetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(t) + '?range=1d&interval=1d', { headers: { 'user-agent': 'Mozilla/5.0' } });
       if (r.ok) { const j = await r.json(), m = j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta; if (m && m.regularMarketPrice > 0) { out[t] = { p: m.regularMarketPrice, prev: m.previousClose || m.chartPreviousClose || 0, at: (m.regularMarketTime || 0) * 1000 }; return; } }
     } catch {}
     try {
-      const r = await fetch('https://stooq.com/q/l/?s=' + encodeURIComponent(t.toLowerCase()) + '.us&f=sd2t2ohlcv&h&e=csv');
+      const r = await tfetch('https://stooq.com/q/l/?s=' + encodeURIComponent(t.toLowerCase()) + '.us&f=sd2t2ohlcv&h&e=csv');
       if (r.ok) { const row = ((await r.text()).trim().split(/\r?\n/)[1] || '').split(','), c = parseFloat(row[6]); if (c > 0) out[t] = { p: c, prev: 0, at: Date.now() }; }
     } catch {}
   }));
@@ -196,7 +197,7 @@ ipcMain.handle('px:chart', async (_e, sym, range) => {
     let R = null;
     for (const [h, p] of tries) {
       try {
-        const res = await fetch('https://' + h + '.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=' + r + '&interval=' + i + '&includePrePost=' + p, { headers: UA });
+        const res = await tfetch('https://' + h + '.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=' + r + '&interval=' + i + '&includePrePost=' + p, { headers: UA });
         if (!res.ok) continue;
         const j = await res.json(), x = j.chart && j.chart.result && j.chart.result[0];
         if (x && (x.timestamp || []).length) { R = x; break; }
@@ -212,16 +213,16 @@ ipcMain.handle('px:chart', async (_e, sym, range) => {
 let yCrumb = null;
 async function yAuth() {
   if (yCrumb && Date.now() < yCrumb.exp) return yCrumb;
-  const r = await fetch('https://fc.yahoo.com', { headers: UA, redirect: 'manual' });
+  const r = await tfetch('https://fc.yahoo.com', { headers: UA, redirect: 'manual' });
   const ck = (r.headers.getSetCookie ? r.headers.getSetCookie() : []).map(x => x.split(';')[0]).join('; ');
-  const c = await fetch('https://query1.finance.yahoo.com/v1/test/getcrumb', { headers: Object.assign({ cookie: ck }, UA) });
+  const c = await tfetch('https://query1.finance.yahoo.com/v1/test/getcrumb', { headers: Object.assign({ cookie: ck }, UA) });
   const crumb = await c.text(); if (!c.ok || !crumb || crumb.length > 40) throw new Error('crumb');
   yCrumb = { ck, crumb, exp: Date.now() + 3600e3 }; return yCrumb;
 }
 ipcMain.handle('px:info', async (_e, sym) => {
   try {
     sym = cleanSym(sym); const a = await yAuth();
-    const res = await fetch('https://query1.finance.yahoo.com/v7/finance/quote?symbols=' + encodeURIComponent(sym) + '&crumb=' + encodeURIComponent(a.crumb), { headers: Object.assign({ cookie: a.ck }, UA) });
+    const res = await tfetch('https://query1.finance.yahoo.com/v7/finance/quote?symbols=' + encodeURIComponent(sym) + '&crumb=' + encodeURIComponent(a.crumb), { headers: Object.assign({ cookie: a.ck }, UA) });
     if (!res.ok) return null;
     const j = await res.json(), q = j.quoteResponse && j.quoteResponse.result && j.quoteResponse.result[0]; if (!q) return null;
     return { cap: q.marketCap, open: q.regularMarketOpen, dh: q.regularMarketDayHigh, dl: q.regularMarketDayLow, vol: q.regularMarketVolume, exch: q.fullExchangeName, cur: q.currency, name: q.longName || q.shortName, hi52: q.fiftyTwoWeekHigh, lo52: q.fiftyTwoWeekLow, prev: q.regularMarketPreviousClose };
@@ -230,7 +231,7 @@ ipcMain.handle('px:info', async (_e, sym) => {
 ipcMain.handle('px:fund', async (_e, sym) => {
   try {
     const a = await yAuth();
-    const r = await fetch('https://query1.finance.yahoo.com/v10/finance/quoteSummary/' + encodeURIComponent(cleanSym(sym)) + '?modules=topHoldings&crumb=' + encodeURIComponent(a.crumb), { headers: Object.assign({ cookie: a.ck }, UA) });
+    const r = await tfetch('https://query1.finance.yahoo.com/v10/finance/quoteSummary/' + encodeURIComponent(cleanSym(sym)) + '?modules=topHoldings&crumb=' + encodeURIComponent(a.crumb), { headers: Object.assign({ cookie: a.ck }, UA) });
     if (!r.ok) { yCrumb = null; return { holdings: [] }; }
     const j = await r.json(), th = (((j.quoteSummary || {}).result || [])[0] || {}).topHoldings || {};
     return { holdings: (th.holdings || []).filter(h => h.symbol).slice(0, 5).map(h => ({ sym: h.symbol, name: h.holdingName, pct: ((h.holdingPercent && h.holdingPercent.raw) || 0) * 100 })) };
@@ -241,14 +242,19 @@ ipcMain.handle('key:set', async (_e, k) => {
   if (!safeStorage.isEncryptionAvailable()) return false;
   atomicWrite(keyFile(), safeStorage.encryptString(k)); return true;
 });
+let aiLast = 0;
 ipcMain.handle('ai:send', async (e, body) => {
   try {
+    if (JSON.stringify(body || {}).length > 1500000 || (body && body.tools && (!Array.isArray(body.tools) || body.tools.length > 40))) return { ok: false, error: 'Request too large.' };
+    if (Date.now() - aiLast < 400) return { ok: false, error: 'Please wait a moment.' };
+    aiLast = Date.now();
     if (!trusted(e) || !body || !Array.isArray(body.messages) || !/^claude-[a-z0-9.-]+$/i.test(String(body.model || ''))) return { ok: false, error: 'Invalid request.' };
     if (!fs.existsSync(keyFile())) return { ok: false, error: 'No API key saved.' };
     const key = safeStorage.decryptString(fs.readFileSync(keyFile()));
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await tfetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      signal: AbortSignal.timeout(90000),
       body: JSON.stringify({ max_tokens: Math.min(Math.max(+body.max_tokens || 1500, 1), 4096), model: String(body.model || ''), system: body.system, messages: body.messages, tools: body.tools })
     });
     const j = await res.json();
@@ -260,6 +266,7 @@ ipcMain.handle('ai:send', async (e, body) => {
 app.setAppUserModelId('com.whiteglove.app');
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 app.whenReady().then(() => {
+  try { session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === 'notifications')); session.defaultSession.setPermissionCheckHandler((_wc, perm) => perm === 'notifications'); } catch {}
   try { session.fromPartition('persist:gsheets').clearStorageData(); } catch {}
   create();
   upd = createUpdater({ getUrl: feedUrl, version: app.getVersion(), emit: sendUpd });

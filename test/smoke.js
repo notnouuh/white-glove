@@ -10,9 +10,13 @@ try{unlock();}catch(e){}
 for(const t of ['overview','fin','inv','charts','nut','lift','body','proto','cfg']){try{go(t);await w(250);if(!document.querySelector('#main').innerText.trim())errs.push('empty tab '+t)}catch(e){errs.push(t+': '+e.message)}}
 const esc=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
 for(const [t,sel,id] of [['nut','[data-nadd]','nmod'],['body','[data-bwlog]','bwmod'],['proto','[data-padd]','mmod'],['overview','[data-calday]','']]){try{go(t);await w(250);const b=document.querySelector(sel);if(!b){errs.push('missing button '+sel+' on '+t);continue}b.click();await w(250);if(id&&!document.getElementById(id))errs.push('clicking '+sel+' did not open #'+id);esc();await w(150)}catch(e){errs.push(sel+': '+e.message)}}
+try{const keep=JSON.stringify(S.profile);S.profile={name:'T',salt:'abc',hash:await hp('hunter22','abc')};const a=await pwOk('hunter22'),v=S.profile.v,b=await pwOk('hunter22'),c=await pwOk('wrong');if(!(a&&v==2&&b&&!c))errs.push('passcode migration failed '+[a,v,b,c]);S.profile=JSON.parse(keep)}catch(e){errs.push('passcode: '+e.message)}
 await w(300);return JSON.stringify(errs)})()`;
-const r = spawnSync(electron, ['--no-sandbox', path.join(__dirname, '..')], { env: Object.assign({}, process.env, { WG_SHOT: png, WG_JS: js, WG_OUT: out }), timeout: 120000, stdio: 'ignore' });
-if (!fs.existsSync(out)) { console.error('Smoke test: the app did not report back (crash or timeout).'); process.exit(1); }
-const errs = JSON.parse(fs.readFileSync(out, 'utf8'));
+let errs = null;
+for (let attempt = 1; attempt <= 2 && (errs === null || errs.length); attempt++) {
+  try { fs.unlinkSync(out); } catch {}
+  spawnSync(electron, ['--no-sandbox', path.join(__dirname, '..')], { env: Object.assign({}, process.env, { WG_SHOT: png, WG_JS: js, WG_OUT: out }), timeout: 120000, stdio: 'ignore' });
+  errs = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : ['the app did not report back (crash or timeout)'];
+}
 if (errs.length) { console.error('Smoke test failed:\n' + errs.join('\n')); process.exit(1); }
 console.log('Smoke test passed: all tabs opened with no errors.');

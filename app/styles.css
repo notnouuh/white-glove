@@ -156,3 +156,6 @@ td.empty::before{display:none}
 .swd{position:fixed;z-index:60;width:84px;background:#ff3b30;color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:0 10px 10px 0;cursor:pointer;animation:hpin .15s}
 .swp{transition:transform .22s cubic-bezier(.2,.8,.2,1)}body.swg{user-select:none;cursor:grabbing}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#tb{transition:box-shadow .2s}#tb.scr{box-shadow:0 .5px 0 rgba(0,0,0,.12)}
+.amt,.sv,.nwv,b,.hxh input,td{font-variant-numeric:tabular-nums}
