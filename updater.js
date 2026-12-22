@@ -21,10 +21,14 @@ function create({ getUrl, version, emit, tmpDir = os.tmpdir(), spawnFn = spawn }
       if (!r.ok) throw new Error('Update source answered ' + r.status);
       const j = await r.json();
       if (!j.version || !j.file) throw new Error('Update source is missing version info.');
+      if (!/^\d+\.\d+\.\d+$/.test(String(j.version))) throw new Error('Update source gave an invalid version.');
+      if (!/^[a-f0-9]{64}$/i.test(String(j.sha256 || ''))) throw new Error('Update source did not include a checksum, so it was not installed.');
       if (cmp(j.version, version) <= 0) return emit({ state: 'current' });
       if (ready && ready.version === j.version) return emit({ state: 'ready', version: j.version });
       emit({ state: 'downloading', version: j.version, pct: 0 });
-      const fr = await fetch(new URL(j.file, root + '/').toString());
+      const fileUrl = new URL(j.file, root + '/');
+      if (fileUrl.origin !== new URL(root + '/').origin || !/\.exe$/i.test(fileUrl.pathname)) throw new Error('The update file must come from the same source as the feed.');
+      const fr = await fetch(fileUrl.toString());
       if (!fr.ok) throw new Error('Download failed (' + fr.status + ').');
       const total = +fr.headers.get('content-length') || 0;
       const dest = path.join(tmpDir, 'White-Glove-Setup-' + j.version + '.exe');
@@ -37,7 +41,7 @@ function create({ getUrl, version, emit, tmpDir = os.tmpdir(), spawnFn = spawn }
         if (pct !== lastPct) { lastPct = pct; emit({ state: 'downloading', version: j.version, pct }); }
       }
       await new Promise(res => ws.end(res));
-      if (j.sha256 && h.digest('hex') !== String(j.sha256).toLowerCase()) {
+      if (h.digest('hex') !== String(j.sha256).toLowerCase()) {
         try { fs.unlinkSync(dest); } catch {}
         throw new Error('The downloaded update failed its integrity check.');
       }

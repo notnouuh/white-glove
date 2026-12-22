@@ -28,7 +28,7 @@ jobs:
       - name: Install
         if: steps.ex.outputs.exists == 'false'
         run: npm install --no-audit --no-fund
-      - name: Smoke test (every tab opens without errors)
+      - name: Checks (lint, no lost functions, updater safety, every tab opens)
         if: steps.ex.outputs.exists == 'false'
         timeout-minutes: 3
         run: npm test

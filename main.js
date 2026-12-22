@@ -8,7 +8,7 @@ const sendUpd = o => win && !win.isDestroyed() && win.webContents.send('upd', o)
 let upd = null, installing = false;
 
 if (!app.requestSingleInstanceLock()) app.quit();
-let win, watched = null, timer = null;
+let win;
 const keyFile = () => path.join(app.getPath('userData'), 'anthropic.key');
 
 const stateFile = () => path.join(app.getPath('userData'), 'window.json');
@@ -24,9 +24,13 @@ function loadState() {
 function saveState() {
   try {
     if (!win || win.isDestroyed() || win.isMinimized() || win.isFullScreen()) return;
-    fs.writeFileSync(stateFile(), JSON.stringify({ bounds: win.getNormalBounds(), max: win.isMaximized() }));
+    atomicWrite(stateFile(), JSON.stringify({ bounds: win.getNormalBounds(), max: win.isMaximized() }));
   } catch {}
 }
+const trusted = e => { try { return new URL(e.senderFrame.url).protocol === 'file:'; } catch { return false; } };
+const _h = ipcMain.handle.bind(ipcMain);
+ipcMain.handle = (ch, fn) => _h(ch, (e, ...a) => trusted(e) ? fn(e, ...a) : null);
+const atomicWrite = (f, data) => { const t = f + '.tmp'; fs.writeFileSync(t, data); fs.renameSync(t, f); };
 function create() {
   const st = process.env.WG_SHOT ? null : loadState();
   win = new BrowserWindow({
@@ -34,13 +38,13 @@ function create() {
     backgroundColor: '#FAFAFA', icon: path.join(__dirname, 'build', 'icon.png'), title: 'White Glove', autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#FAFAFA', symbolColor: '#3D3D3A', height: 40 },
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
   if (st && st.max) win.maximize();
   if (!process.env.WG_SHOT) { let t = null; const sv = () => { clearTimeout(t); t = setTimeout(saveState, 400); }; ['move', 'resize', 'maximize', 'unmaximize'].forEach(ev => win.on(ev, sv)); win.on('close', saveState); }
   win.loadFile(path.join(__dirname, 'app', 'index.html'), process.env.WG_SHOT ? { query: { nosplash: '1' } } : undefined);
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url }) => { try { if (new URL(url).protocol === 'https:') shell.openExternal(url); } catch {} return { action: 'deny' }; });
   win.webContents.on('will-navigate', e => e.preventDefault());
   // Clipboard / undo shortcuts, handled here so they work even with the menu bar hidden.
   win.webContents.on('before-input-event', (e, i) => {
@@ -62,36 +66,10 @@ function create() {
 }
 
 ipcMain.handle('upd:get', async () => ({ version: app.getVersion(), url: feedUrl(), ready: !!(upd && upd.isReady()) }));
-ipcMain.handle('upd:set', async (_e, url) => { fs.writeFileSync(updFile(), JSON.stringify({ url: (url || '').trim() })); return true; });
+ipcMain.handle('upd:set', async (_e, url) => { atomicWrite(updFile(), JSON.stringify({ url: (url || '').trim() })); return true; });
 ipcMain.handle('upd:check', async () => { if (!app.isPackaged && !process.env.WG_UPD_TEST) sendUpd({ state: 'dev' }); else upd.check(); return true; });
 ipcMain.handle('upd:install', async () => { if (upd && upd.install(true)) { installing = true; app.quit(); } });
 
-ipcMain.handle('file:pick', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Choose your Excel file', properties: ['openFile'], filters: [{ name: 'Spreadsheets', extensions: ['xlsx', 'xlsm', 'xls', 'csv'] }] });
-  if (r.canceled || !r.filePaths[0]) return null;
-  return { path: r.filePaths[0], name: path.basename(r.filePaths[0]) };
-});
-ipcMain.handle('file:read', async (_e, p) => { try { return { b64: fs.readFileSync(p).toString('base64'), mtime: fs.statSync(p).mtimeMs }; } catch { return null; } });
-let quietUntil = 0;
-ipcMain.handle('file:write', async (_e, p, b64, expected, force) => {
-  try {
-    const cur = fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0;
-    if (!force && expected && cur && Math.abs(cur - expected) > 1) return { conflict: true };
-    if (cur) {
-      const dir = path.join(app.getPath('userData'), 'backups'); fs.mkdirSync(dir, { recursive: true });
-      const bk = path.join(dir, path.basename(p) + '.bak'); fs.copyFileSync(p, bk);
-    }
-    fs.writeFileSync(p, Buffer.from(b64, 'base64'));
-    quietUntil = Date.now() + 8000;
-    return { ok: true, mtime: fs.statSync(p).mtimeMs };
-  } catch (e) { return { ok: false, error: e.code === 'EBUSY' || e.code === 'EPERM' ? 'The file is open in another program (like Excel). Close it and try again.' : String(e.message || e) }; }
-});
-ipcMain.handle('file:newFile', async (_e, name, b64) => {
-  const r = await dialog.showSaveDialog(win, { title: 'Create workbook', defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'Excel', extensions: ['xlsx'] }] });
-  if (r.canceled || !r.filePath) return null;
-  fs.writeFileSync(r.filePath, Buffer.from(b64, 'base64'));
-  return { path: r.filePath, name: path.basename(r.filePath) };
-});
 ipcMain.handle('file:auto', async (_e, name, data) => {
   const dirs = [path.join(app.getPath('desktop'), 'White Glove')];
   for (const d of dirs) {
@@ -104,22 +82,11 @@ ipcMain.handle('file:save', async (_e, name, data) => {
   if (r.canceled || !r.filePath) return false;
   fs.writeFileSync(r.filePath, data); return true;
 });
-ipcMain.handle('file:watch', async (_e, p) => {
-  if (watched) { fs.unwatchFile(watched); watched = null; }
-  if (!p) return;
-  watched = p;
-  fs.watchFile(p, { interval: 3000 }, (cur, prev) => {
-    if (cur.mtimeMs === prev.mtimeMs) return;
-    if (Date.now() < quietUntil) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => win && win.webContents.send('file:changed'), 1500);
-  });
-});
 
 /* ---- Google OAuth (loopback + PKCE) ---- */
 const gFile = () => path.join(app.getPath('userData'), 'google.bin');
 const gGet = () => { try { return JSON.parse(safeStorage.decryptString(fs.readFileSync(gFile()))); } catch { return {}; } };
-const gPut = o => { if (!safeStorage.isEncryptionAvailable()) return false; fs.writeFileSync(gFile(), safeStorage.encryptString(JSON.stringify(o))); return true; };
+const gPut = o => { if (!safeStorage.isEncryptionAvailable()) return false; atomicWrite(gFile(), safeStorage.encryptString(JSON.stringify(o))); return true; };
 let gTok = { t: '', exp: 0 };
 const gForm = o => ({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o) });
 async function gAccess() {
@@ -272,16 +239,17 @@ ipcMain.handle('px:fund', async (_e, sym) => {
 ipcMain.handle('key:has', async () => fs.existsSync(keyFile()));
 ipcMain.handle('key:set', async (_e, k) => {
   if (!safeStorage.isEncryptionAvailable()) return false;
-  fs.writeFileSync(keyFile(), safeStorage.encryptString(k)); return true;
+  atomicWrite(keyFile(), safeStorage.encryptString(k)); return true;
 });
-ipcMain.handle('ai:send', async (_e, body) => {
+ipcMain.handle('ai:send', async (e, body) => {
   try {
+    if (!trusted(e) || !body || !Array.isArray(body.messages) || !/^claude-[a-z0-9.-]+$/i.test(String(body.model || ''))) return { ok: false, error: 'Invalid request.' };
     if (!fs.existsSync(keyFile())) return { ok: false, error: 'No API key saved.' };
     const key = safeStorage.decryptString(fs.readFileSync(keyFile()));
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ max_tokens: 1500, ...body })
+      body: JSON.stringify({ max_tokens: Math.min(Math.max(+body.max_tokens || 1500, 1), 4096), model: String(body.model || ''), system: body.system, messages: body.messages, tools: body.tools })
     });
     const j = await res.json();
     if (!res.ok) return { ok: false, error: (j.error && j.error.message) || ('HTTP ' + res.status) };

@@ -1,11 +1,12 @@
 {
   "name": "white-glove",
-  "version": "2.350.0",
+  "version": "2.351.0",
   "description": "Your life dashboard",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node test/smoke.js",
+    "lint": "node test/lint.js",
+    "test": "node test/lint.js && node test/functions.js && node test/updater.js && node test/smoke.js",
     "pack": "electron-builder --dir --win --x64"
   },
   "keywords": [],
@@ -13,7 +14,9 @@
   "license": "ISC",
   "devDependencies": {
     "electron": "^33.4.11",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0"
   },
   "productName": "White Glove",
   "build": {
