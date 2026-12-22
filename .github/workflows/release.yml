@@ -28,6 +28,10 @@ jobs:
       - name: Install
         if: steps.ex.outputs.exists == 'false'
         run: npm install --no-audit --no-fund
+      - name: Smoke test (every tab opens without errors)
+        if: steps.ex.outputs.exists == 'false'
+        timeout-minutes: 3
+        run: npm test
       - name: Package app
         if: steps.ex.outputs.exists == 'false'
         run: npx electron-builder --dir --win --x64

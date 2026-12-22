@@ -34,7 +34,7 @@ function create() {
     backgroundColor: '#FAFAFA', icon: path.join(__dirname, 'build', 'icon.png'), title: 'White Glove', autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#FAFAFA', symbolColor: '#3D3D3A', height: 40 },
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
   if (st && st.max) win.maximize();
@@ -52,7 +52,7 @@ function create() {
   if (process.env.WG_SHOT) {
     win.webContents.on('did-finish-load', async () => {
       await new Promise(r => setTimeout(r, 800));
-      if (process.env.WG_JS) await win.webContents.executeJavaScript(process.env.WG_JS);
+      if (process.env.WG_JS) { const rv = await win.webContents.executeJavaScript(process.env.WG_JS); if (process.env.WG_OUT && typeof rv === 'string') fs.writeFileSync(process.env.WG_OUT, rv); }
       await new Promise(r => setTimeout(r, 600));
       const img = await win.webContents.capturePage();
       fs.writeFileSync(process.env.WG_SHOT, img.toPNG());

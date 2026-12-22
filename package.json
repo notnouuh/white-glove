@@ -1,10 +1,11 @@
 {
   "name": "white-glove",
-  "version": "2.347.0",
+  "version": "2.348.0",
   "description": "Your life dashboard",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node test/smoke.js",
     "pack": "electron-builder --dir --win --x64"
   },
   "keywords": [],
