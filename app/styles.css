@@ -180,11 +180,12 @@ body.frost nav button.on{background:rgba(255,255,255,.6)}body.frost nav button:h
 input,textarea{caret-color:#2f6bff}
 
 /* hidden amounts: don't leak account weights through bar widths */
-body:not(.rv) .wmask{display:flex}body:not(.rv) .wmask>i{width:auto!important;flex:1 1 0}
+[data-grp]:not(.wrev) .wmask,.wmask:not(.wrev){display:flex}[data-grp]:not(.wrev) .wmask>i,.wmask:not(.wrev)>i{width:auto!important;flex:1 1 0}
 
 .dvi{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border-radius:50%;background:#e8e8ec;color:var(--mut);font:600 10px/1 -apple-system,'Segoe UI',system-ui,sans-serif;cursor:pointer;vertical-align:1px}.dvi.new{background:#2f6bff;color:#fff}
 
 /* income flow ring: while amounts are hidden, show an even split so the savings rate isn't leaked */
-body:not(.rv) .cfe{stroke-dasharray:169.6 339.3!important;stroke-dashoffset:0!important}body:not(.rv) .cfs{stroke-dasharray:169.6 339.3!important;stroke-dashoffset:-169.6!important}
-body:not(.rv) .cfe{stroke:#ff8a3d!important}body:not(.rv) .cfs{stroke:#2f6bff!important}body:not(.rv) .cfdE{background:#ff8a3d!important}body:not(.rv) .cfdS{background:#2f6bff!important}
-.cfh{display:none}body:not(.rv) .cfh{display:inline}body:not(.rv) .cfr{display:none}
+[data-grp]:not(.wrev) .cfe{stroke-dasharray:169.6 339.3!important;stroke-dashoffset:0!important}[data-grp]:not(.wrev) .cfs{stroke-dasharray:169.6 339.3!important;stroke-dashoffset:-169.6!important}
+[data-grp]:not(.wrev) .cfe{stroke:#ff8a3d!important}[data-grp]:not(.wrev) .cfs{stroke:#2f6bff!important}[data-grp]:not(.wrev) .cfdE{background:#ff8a3d!important}[data-grp]:not(.wrev) .cfdS{background:#2f6bff!important}
+.cfh{display:none}[data-grp]:not(.wrev) .cfh{display:inline}[data-grp]:not(.wrev) .cfr{display:none}
+.nwy{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.22);color:#fff}
