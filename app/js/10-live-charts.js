@@ -16,7 +16,7 @@ async function chartRefresh(force){CH.busy=true;qa('[data-act=chrefresh]').forEa
  await Promise.all(funds.map(t=>loadSeries(t,'1mo',force)));
  if(CH.open&&sym){if(isFund(sym)&&CH.range=='1d')CH.range='1mo';await loadSeries(sym,CH.range,force)}
  await Promise.all(funds.filter(t=>!fundOff(t)).map(async t=>{if(!CH.fund[t]&&!(S.fundHold||{})[t]){try{CH.fund[t]=(await wg.pxFund(t))||{holdings:[]}}catch(e){CH.fund[t]={holdings:[]}}}await Promise.all(fundSyms(t).map(h=>loadSeries(h,'1d',force)))}));
- CH.busy=false;qa('[data-act=chrefresh]').forEach(b=>b.classList.remove('spin'));CH.at=Date.now();CH.loaded=sym+CH.range;const ae=document.activeElement;if(tab=='charts'&&!(ae&&/INPUT/.test(ae.tagName))){render();rollNums($('#main'),2800,15,40)}}
+ CH.busy=false;qa('[data-act=chrefresh]').forEach(b=>b.classList.remove('spin'));CH.at=Date.now();CH.loaded=sym+CH.range;const ae=document.activeElement;if(tab=='charts'&&!(ae&&/INPUT/.test(ae.tagName))){render();rollNums($('#main'),1800,15,40)}}
 function bigChart(r,range){const cd=S.cht!='line'&&r.o&&r.o.length==r.c.length,W=760,H=180,L=58,R=14,T=10,B=24,n=r.c.length,mn0=Math.min(...(cd?r.l:r.c)),mx0=Math.max(...(cd?r.h:r.c)),pd=(mx0-mn0||mx0*.01||1)*.12,mn=mn0-pd,mx=mx0+pd,X=i=>n==1?(L+W-R)/2:L+i*(W-L-R)/(n-1),Y=v=>T+(mx-v)/(mx-mn)*(H-T-B),up=r.c[n-1]>=(range=='1d'&&r.meta.prev?r.meta.prev:r.c[0]),col=up?UPC:DNC;
  CH.cur={r,W,L,R,n,range,X,Y};
  const lbl=i=>{const d=new Date(r.t[i]);return range=='1d'?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):range=='5d'?d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.toLocaleTimeString([],{hour:'numeric'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
