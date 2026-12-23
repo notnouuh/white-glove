@@ -13,7 +13,7 @@ const PATCH={title:'Patch notes',items:[
 'Index futures now come straight from the futures quote (overnight moves included) and the close baseline is fixed',
 'Softer, paler frosted look to match the design mock-up',
 'Smoother page-to-page transitions (plain fade, numbers no longer count up from zero)',
-'Reminder "In 1 hour" rounds to the nearest quarter hour',
+'Reminder "In 1 hour" rounds up to the next quarter hour',
 '401(k) pop-up: Yours/Employer switch at the top, no date, and contributions merge into one holding line (Clear all contributions link to start over)',
 'Window buttons (top right) now match the page, including behind pop-ups',
 '401(k) card no longer shows the employer percentage; "Next payday" now reads "Next contribution"',
