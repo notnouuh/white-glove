@@ -236,6 +236,23 @@ async function yAuth() {
   const crumb = await c.text(); if (!c.ok || !crumb || crumb.length > 40) throw new Error('crumb');
   yCrumb = { ck, crumb, exp: Date.now() + 3600e3 }; return yCrumb;
 }
+ipcMain.handle('px:div', async (_e, sym) => {
+  try {
+    sym = cleanSym(sym); if (!sym) return [];
+    for (const h of ['query1', 'query2']) {
+      try {
+        const res = await tfetch('https://' + h + '.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=1mo&interval=1d&events=div%7CcapitalGain', { headers: UA });
+        if (!res.ok) continue;
+        const j = await res.json(), x = j.chart && j.chart.result && j.chart.result[0], ev = (x && x.events) || {}, out = [];
+        const ymd = ts => new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        Object.values(ev.dividends || {}).forEach(v => { if (v && v.amount > 0) out.push({ d: ymd(v.date), a: v.amount, k: 'div' }); });
+        Object.values(ev.capitalGains || {}).forEach(v => { if (v && v.amount > 0) out.push({ d: ymd(v.date), a: v.amount, k: 'cg' }); });
+        return out;
+      } catch {}
+    }
+    return [];
+  } catch { return []; }
+});
 ipcMain.handle('px:fut', async (_e, list) => {
   try {
     const syms = (Array.isArray(list) ? list : []).slice(0, 6).map(cleanSym).filter(Boolean); if (!syms.length) return {};

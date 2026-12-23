@@ -181,3 +181,5 @@ input,textarea{caret-color:#2f6bff}
 
 /* hidden amounts: don't leak account weights through bar widths */
 body:not(.rv) .wmask{display:flex}body:not(.rv) .wmask>i{width:auto!important;flex:1 1 0}
+
+.dvi{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border-radius:50%;background:#e8e8ec;color:var(--mut);font:600 10px/1 -apple-system,'Segoe UI',system-ui,sans-serif;cursor:pointer;vertical-align:1px}.dvi.new{background:#2f6bff;color:#fff}

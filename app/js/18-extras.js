@@ -10,7 +10,8 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Overview: Net Worth bar no longer shows account sizes while amounts are hidden']};
+'Investments: fund distributions (dividends and capital gains) are detected automatically, so the ex-date price drop no longer shows as a loss in Day or Total Gain',
+'A $ icon appears next to the fund. Tap it to see the payout and add the cash to SPAXX in one tap']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
