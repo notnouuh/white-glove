@@ -236,6 +236,17 @@ async function yAuth() {
   const crumb = await c.text(); if (!c.ok || !crumb || crumb.length > 40) throw new Error('crumb');
   yCrumb = { ck, crumb, exp: Date.now() + 3600e3 }; return yCrumb;
 }
+ipcMain.handle('px:fut', async (_e, list) => {
+  try {
+    const syms = (Array.isArray(list) ? list : []).slice(0, 6).map(cleanSym).filter(Boolean); if (!syms.length) return {};
+    const a = await yAuth();
+    const res = await tfetch('https://query1.finance.yahoo.com/v7/finance/quote?symbols=' + encodeURIComponent(syms.join(',')) + '&crumb=' + encodeURIComponent(a.crumb), { headers: Object.assign({ cookie: a.ck }, UA) });
+    if (!res.ok) return {};
+    const j = await res.json(), out = {};
+    ((j.quoteResponse && j.quoteResponse.result) || []).forEach(q => { if (q.regularMarketPrice > 0) out[q.symbol] = { p: q.regularMarketPrice, c: q.regularMarketChange, pc: q.regularMarketChangePercent, t: (q.regularMarketTime || 0) * 1000 }; });
+    return out;
+  } catch { return {}; }
+});
 ipcMain.handle('px:ovn', async (_e, list) => {
   try {
     if (!Array.isArray(list)) return {};

@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('wg', {
   pxChart: (s, r) => ipcRenderer.invoke('px:chart', s, r),
   pxInfo: s => ipcRenderer.invoke('px:info', s),
   ovl: c => ipcRenderer.invoke('win:ovl', c),
+  pxFut: l => ipcRenderer.invoke('px:fut', l),
   pxOvn: l => ipcRenderer.invoke('px:ovn', l),
   pxFund: s => ipcRenderer.invoke('px:fund', s),
   ai: b => ipcRenderer.invoke('ai:send', b)

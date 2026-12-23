@@ -10,12 +10,15 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
+'Index futures now come straight from the futures quote (overnight moves included) and the close baseline is fixed',
+'Softer, paler frosted look to match the design mock-up',
+'Smoother page-to-page transitions (plain fade, numbers no longer count up from zero)',
+'Reminder "In 1 hour" rounds to the nearest quarter hour',
 '401(k) pop-up: Yours/Employer switch at the top, no date, and contributions merge into one holding line (Clear all contributions link to start over)',
 'Window buttons (top right) now match the page, including behind pop-ups',
 '401(k) card no longer shows the employer percentage; "Next payday" now reads "Next contribution"',
 'Overview: removed the "Add Widgets" chips',
 'Body Weight: history on the left, graph on the right',
-'Reminder "In 1 hour" is now exactly one hour from now (it used to round up to the next half hour)',
 'Calendar: the fifth event colour is orange again',
 'Index futures now show whenever the market is closed (nights, pre-market, weekends), not just Sunday evening',
 'Real overnight prices (Blue Ocean session, 8 PM to 4 AM) on tickers in Live Charts',
@@ -32,6 +35,6 @@ const R=sheet('pnote',`<form class="hsh hx"><div class="hb"><span></span><b>${es
 
 /* ---------- frosted sidebar: soft gradient behind a translucent sidebar and top bar (Settings turns it off) ---------- */
 /* window buttons (minimise/close) follow the page colour, including the dimmed backdrop behind pop-ups */
-let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out)'),b=document.body.classList.contains('frost')?[218,208,250]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
+let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out)'),b=document.body.classList.contains('frost')?[235,213,248]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
 function applyFrost(){document.body.classList.toggle('frost',S.frost!==false);ovSync()}
 applyFrost();new MutationObserver(ovSync).observe(document.body,{childList:true});
