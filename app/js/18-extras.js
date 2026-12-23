@@ -10,6 +10,8 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
+'Index futures now show whenever the market is closed (nights, pre-market, weekends), not just Sunday evening',
+'Tickers say "Overnight" between 8 PM and 4 AM, showing the last after-hours price',
 'Frosted sidebar on Windows 11 (Settings → Appearance turns it off)',
 'Buttons, cards, rows and sidebar items now squeeze slightly when pressed',
 'Damaged or hand-edited data is cleaned up on load, and bad backups are rejected with a clear message',
