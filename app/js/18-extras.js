@@ -10,6 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
+'401(k) pop-up: Yours/Employer switch at the top, no date, and contributions merge into one holding line (Clear all contributions link to start over)',
+'Window buttons (top right) now match the page, including behind pop-ups',
+'401(k) card no longer shows the employer percentage; "Next payday" now reads "Next contribution"',
 'Overview: removed the "Add Widgets" chips',
 'Body Weight: history on the left, graph on the right',
 'Reminder "In 1 hour" is now exactly one hour from now (it used to round up to the next half hour)',
@@ -28,5 +31,7 @@ if(seen===null||seen===v)return;
 const R=sheet('pnote',`<form class="hsh hx"><div class="hb"><span></span><b>${esc(PATCH.title)}</b><button class="sv" type="button" data-c>Done</button></div><div style="padding:6px 22px 20px"><div class="sm" style="margin-bottom:10px">Updated to version ${esc(v)}</div><ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.4">${PATCH.items.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div></form>`)}
 
 /* ---------- frosted sidebar: soft gradient behind a translucent sidebar and top bar (Settings turns it off) ---------- */
-function applyFrost(){document.body.classList.toggle('frost',S.frost!==false)}
-applyFrost();
+/* window buttons (minimise/close) follow the page colour, including the dimmed backdrop behind pop-ups */
+let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out)'),b=document.body.classList.contains('frost')?[218,208,250]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
+function applyFrost(){document.body.classList.toggle('frost',S.frost!==false);ovSync()}
+applyFrost();new MutationObserver(ovSync).observe(document.body,{childList:true});

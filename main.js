@@ -70,6 +70,7 @@ function create() {
   }
 }
 
+ipcMain.handle('win:ovl', async (_e, c) => { try { if (win && !win.isDestroyed() && /^#[0-9a-f]{6}$/i.test(c)) win.setTitleBarOverlay({ color: c, symbolColor: '#3D3D3A', height: 40 }); } catch {} });
 ipcMain.handle('upd:get', async () => ({ version: app.getVersion(), url: feedUrl(), ready: !!(upd && upd.isReady()) }));
 ipcMain.handle('upd:set', async (_e, url) => { atomicWrite(updFile(), JSON.stringify({ url: (url || '').trim() })); return true; });
 ipcMain.handle('upd:check', async () => { if (!app.isPackaged && !process.env.WG_UPD_TEST) sendUpd({ state: 'dev' }); else upd.check(); return true; });
