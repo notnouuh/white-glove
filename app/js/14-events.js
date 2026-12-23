@@ -73,7 +73,7 @@ case 'txcsv':$('#txf').click();break;case 'csvundo':{const k=S.tx.filter(x=>x.sr
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('[data-fi]')){UIB=true;const r=t.closest('[draggable]');if(r)r.draggable=false}});document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('[data-fi]')){const r=t.closest('.acr');if(r&&r.dataset.tsec)r.draggable=true;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('[data-fi]'))return;UIB=false;if(UIP){UIP=false;render()}},0)}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('[data-goal]')&&NGE){setTimeout(()=>{if(NGE&&!document.activeElement.matches('[data-goal]')){NGE=null;if(tab=='nut')render()}},0)}});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.matches('[data-even]')){S.evenCharts=t.checked;applyFrost();if(t.checked){REVEAL=false;RVP=false;Object.keys(REVG).forEach(k=>delete REVG[k])}save();render();return}if(t.matches('[data-frost]')){S.frost=t.checked;save();applyFrost();return}
+ if(t.matches('[data-even]')){S.evenCharts=t.checked;applyFrost();if(t.checked){REVEAL=false;RVP=false;Object.keys(REVG).forEach(k=>delete REVG[k])}save();render();return}
  if(t.matches('[data-ncfg]')){const c=NC().cfg,k=t.dataset.ncfg;c[k]=t.type=='checkbox'?t.checked:t.type=='number'?(num(t.value)||3):t.value;save();if(t.type=='checkbox')render();return}
  if(t.matches('[data-goal]')){const v=num(t.value);if(v>0){S.goals[t.dataset.goal]=v;save()}NGE=null;render();return}
  if(t.matches('[data-sd]')){splitOf()[t.dataset.sd].name=t.value.trim();save();render();return}

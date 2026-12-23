@@ -168,12 +168,6 @@ nav button:active,.card[data-act]:active,.card[data-go]:active,.tile:active,.row
 @media (prefers-reduced-motion:reduce){nav button:active,.card:active,.tile:active,.btn:active,.ib:active{transform:none}}
 
 /* frosted sidebar: a soft gradient across the top bar and sidebar; main stays an almost-white page */
-body.frost{background:#f6f7ff}
-body.frost #tb{background:linear-gradient(90deg,#c1d5fe 0%,#d5d3ff 45%,#e8d4fb 88%,#ebd5f8 100%)}
-body.frost aside{background:linear-gradient(180deg,#e5f0ff 0%,#e7e8fc 50%,#f4e7fe 100%)}
-body.frost main{background:linear-gradient(115deg,#f6f7ff 0%,#faf8fd 55%,#fff8fb 100%);border-color:rgba(255,255,255,.8);box-shadow:-6px 0 24px rgba(120,110,170,.06)}
-body.frost main.flush{background:linear-gradient(115deg,#f6f7ff 0%,#faf8fd 55%,#fff8fb 100%)}
-body.frost nav button.on{background:rgba(255,255,255,.6)}body.frost nav button:hover{background:rgba(255,255,255,.45)}
 
 /* blue caret like iOS, so the blinking cursor in pop-ups looks intentional */
 input,textarea{caret-color:#2f6bff}
@@ -206,8 +200,13 @@ body.ev .amt .eye{display:none!important}
 .lbb{width:62%;max-width:36px;border-radius:6px}.lbv{font-size:11px;color:var(--mut);height:14px}.lbd{font-size:12px;color:var(--mut)}.lbd.on{color:#2f6bff;font-weight:700}
 @keyframes lsn{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}@keyframes lsp{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
 .lslide-next{animation:lsn .34s cubic-bezier(.2,.7,.2,1)}.lslide-prev{animation:lsp .34s cubic-bezier(.2,.7,.2,1)}@media(prefers-reduced-motion:reduce){.lslide-next,.lslide-prev{animation:none}}
-.bwt{table-layout:fixed;min-width:330px}.bwt th:nth-child(2),.bwt td:nth-child(2){text-align:center}.bwt th:nth-child(3),.bwt td:nth-child(3){text-align:right;position:relative}.bwt td>.chg,.bwt td>.sm{transition:transform .16s}.bwa{position:absolute;right:8px;top:50%;transform:translateY(-50%);white-space:nowrap}
+.bwt{table-layout:fixed;min-width:330px}.bwt th:nth-child(2),.bwt td:nth-child(2){text-align:center}.bwt th:nth-child(3),.bwt td:nth-child(3){text-align:center;position:relative}.bwt td>.chg,.bwt td>.sm{transition:transform .16s}.bwa{position:absolute;right:8px;top:50%;transform:translateY(-50%);white-space:nowrap}
 .hx .hr .rvv{margin-left:auto;color:var(--mut);font-size:15px}
-.bwt tr:hover td:nth-child(3)>.chg,.bwt tr:hover td:nth-child(3)>.sm,.bwt tr:focus-within td:nth-child(3)>.chg,.bwt tr:focus-within td:nth-child(3)>.sm{transform:translateX(-30px)}
+
 
 .ctg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:1150px){.ctg{grid-template-columns:1fr}}
+
+#main[data-tab=fin] .grid>.card:not(.nwb),#main[data-tab=inv] .grid.ivt>.card:not(.gt),#main[data-tab=nut] .grid>.card,#main[data-tab=body] .grid.bwg>.card:not(.nwb):not(.gt),#main[data-tab=proto] .card.pmc,#main[data-tab=labs] .labg>.card,#main[data-tab=lift] .card.lsd:not(.tdy){background:linear-gradient(160deg,#f3f7ff 0%,#f2f2fd 55%,#f9f2fe 100%)!important;border-color:rgba(130,120,190,.12)!important}
+#main[data-tab=labs] .labg>.card:hover,#main[data-tab=lift] .card.lsd:not(.tdy):hover,#main[data-tab=proto] .card.pmc:hover{filter:brightness(.985)}
+
+.bwt td:last-child{position:relative}

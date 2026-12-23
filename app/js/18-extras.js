@@ -10,20 +10,19 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs: each result now says In range (green) or Out of range (red), shown beside the value',
-'Labs: the typical range bar is light blue, and the dot turns red when a result is out of range',
-'Labs: every lab has its own accent colour so the page is easier to scan',
-'Labs: the Trend chart is removed to keep the page simple',
-'Lifting: today is now a solid blue card, upcoming days are tinted by session colour, and Coming up has a soft blue background']};
+'New frosted tiles: the credit card and savings cards, Total Portfolio Value, the Nutrition macro tiles, Body Weight Goal, the Labs tiles, the Lifting week and the medication cards now use the soft blue and lavender frost',
+'Labs: each lab is told apart by the small coloured dot, and the range dot stays blue even when a result is out of range',
+'Frosted sidebar is gone from Settings. The sidebar stays white',
+'Body Weight: the delete button on a history row no longer pushes that row off-centre']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
 const R=sheet('pnote',`<form class="hsh hx"><div class="hb"><span></span><b>${esc(PATCH.title)}</b><button class="sv" type="button" data-c>Done</button></div><div style="padding:6px 22px 20px"><div class="sm" style="margin-bottom:10px">Updated to version ${esc(v)}</div><ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.4">${PATCH.items.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div></form>`)}
 
-/* ---------- frosted sidebar: soft gradient behind a translucent sidebar and top bar (Settings turns it off) ---------- */
+/* ---------- window button colours ---------- */
 /* window buttons (minimise/close) follow the page colour, including the dimmed backdrop behind pop-ups */
 let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out)'),b=document.body.classList.contains('frost')?[235,213,248]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
-function applyFrost(){document.body.classList.toggle('frost',S.frost!==false);document.body.classList.toggle('ev',!!S.evenCharts);ovSync()}
+function applyFrost(){document.body.classList.remove('frost');document.body.classList.toggle('ev',!!S.evenCharts);ovSync()}
 applyFrost();new MutationObserver(ovSync).observe(document.body,{childList:true});
 
 /* Shared pop-up behaviour: Esc closes the top-most pop-up, focus moves in on open and returns to the opener on close. */
