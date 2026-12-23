@@ -10,8 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Income Flow: when a cell can\u2019t be read, the card now says which one and why',
-'Income Flow: ring now uses blue and sky blue to match the rest of the app']};
+'Net Worth and account bars show their real sizes again even while amounts are hidden (percentages stay hidden)']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
