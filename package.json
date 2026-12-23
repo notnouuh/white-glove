@@ -1,6 +1,6 @@
 {
   "name": "white-glove",
-  "version": "2.406.1",
+  "version": "2.407.0",
   "description": "Your life dashboard",
   "main": "main.js",
   "scripts": {

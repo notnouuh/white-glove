@@ -10,9 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs: Add lab now matches the other pop-ups, with the name up top, then unit, low and high',
-'Labs: click a tile to add a result for just that test',
-'Body Weight: History columns are evenly spaced']};
+'401(k) Contributions: a bar shows how much of your yearly employee limit you have used and how much is left. Employer match is shown but does not count toward it',
+'401(k) and Roth IRA contribution windows are the same height',
+'Body Weight: the chart key marker for the latest weigh-in now matches the chart']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;

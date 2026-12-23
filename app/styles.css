@@ -209,3 +209,5 @@ body.ev .amt .eye{display:none!important}
 .bwt{table-layout:fixed;min-width:330px}.bwt th:nth-child(2),.bwt td:nth-child(2){text-align:center}.bwt th:nth-child(3),.bwt td:nth-child(3){text-align:right;position:relative}.bwt td>.chg,.bwt td>.sm{transition:transform .16s}.bwa{position:absolute;right:8px;top:50%;transform:translateY(-50%);white-space:nowrap}
 .hx .hr .rvv{margin-left:auto;color:var(--mut);font-size:15px}
 .bwt tr:hover td:nth-child(3)>.chg,.bwt tr:hover td:nth-child(3)>.sm,.bwt tr:focus-within td:nth-child(3)>.chg,.bwt tr:focus-within td:nth-child(3)>.sm{transform:translateX(-30px)}
+
+.ctg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:1150px){.ctg{grid-template-columns:1fr}}
