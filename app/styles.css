@@ -119,9 +119,9 @@ form.fm input,form.fm select{flex:1 1 110px}
 .nt{width:100%;min-height:110px;border:0;resize:vertical;background:transparent;font:inherit;padding:0}
 .foot{margin-top:6px;font-size:12px;color:var(--mut)}
 .wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-table.t{width:100%;border-collapse:collapse}
+table.t{width:100%;border-collapse:separate;border-spacing:0}
 table.t th,table.t td{text-align:left;padding:8px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-table.t tr:last-child td{border-bottom:0}table.t th{color:var(--mut);font-weight:500;font-size:12px;background:var(--in)}
+table.t tr:last-child td{border-bottom:0}table.t th{color:var(--mut);font-weight:500;font-size:12px;background:var(--in);border-bottom:0}table.t th:first-child{border-radius:10px 0 0 10px}table.t th:last-child{border-radius:0 10px 10px 0}.wrap>table.t{padding:6px;box-sizing:border-box;border-collapse:separate}
 table.t .r{text-align:right}
 /* chat */
 .ch{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 18px;border-bottom:1px solid var(--line);font-weight:500;min-height:48px}
