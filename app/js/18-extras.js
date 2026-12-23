@@ -10,28 +10,10 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Edit dose now opens a pop-up like Add medication (tap a row in Edit mode), with a Delete dose button',
-'Body Weight: History and graph are matching cards, equal height, graph sized to read',
-'401(k): "Tap + to log a contribution"; Clear button restyled to match other pop-ups',
-'Number roll-up animation is slower and smoother',
-'Index futures now come straight from the futures quote (overnight moves included) and the close baseline is fixed',
-'Softer, paler frosted look to match the design mock-up',
-'Smoother page-to-page transitions (plain fade, numbers no longer count up from zero)',
-'Reminder "In 1 hour" rounds up to the next quarter hour',
-'401(k) pop-up: Yours/Employer switch at the top, no date, and contributions merge into one holding line (Clear all contributions link to start over)',
-'Window buttons (top right) now match the page, including behind pop-ups',
-'401(k) card no longer shows the employer percentage; "Next payday" now reads "Next contribution"',
-'Overview: removed the "Add Widgets" chips',
-'Body Weight: history on the left, graph on the right',
-'Calendar: the fifth event colour is orange again',
-'Index futures now show whenever the market is closed (nights, pre-market, weekends), not just Sunday evening',
-'Real overnight prices (Blue Ocean session, 8 PM to 4 AM) on tickers in Live Charts',
-'Frosted sidebar: soft blue-to-pink gradient behind a translucent sidebar (Settings → Appearance turns it off)',
-'Buttons, cards, rows and sidebar items now squeeze slightly when pressed',
-'Damaged or hand-edited data is cleaned up on load, and bad backups are rejected with a clear message',
-'Background failures (backup file, prices, passcode upgrade, daily export) are now logged instead of silently ignored',
-'Syringe fill colours are bolder',
-'Patch notes appear once after each update']};
+'Live Charts: the refresh icon is now a clear "Refresh prices" button',
+'Today\u2019s Workout widget shows just the workout name and how many exercises are planned',
+'Body Weight: History and graph cards match the Overview calendar in size and shape',
+'Patch notes now list only the latest update']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
