@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, screen, session } = require('electron');
 const path = require('path'), fs = require('fs'), http = require('http'), crypto = require('crypto');
 const { create: createUpdater } = require('./updater');
+const ds = require('./datasafe'), dsState = { since: null };
 const DEFAULT_FEED = 'https://github.com/notnouuh/white-glove/releases/latest/download';
 const updFile = () => path.join(app.getPath('userData'), 'update.json');
 const feedUrl = () => { try { return JSON.parse(fs.readFileSync(updFile(), 'utf8')).url || DEFAULT_FEED; } catch { return DEFAULT_FEED; } };
@@ -74,20 +75,10 @@ ipcMain.handle('win:ovl', async (_e, c) => { try { if (win && !win.isDestroyed()
 ipcMain.handle('upd:get', async () => ({ version: app.getVersion(), url: feedUrl(), ready: !!(upd && upd.isReady()) }));
 ipcMain.handle('upd:set', async (_e, url) => { atomicWrite(updFile(), JSON.stringify({ url: (url || '').trim() })); return true; });
 ipcMain.handle('upd:check', async () => { if (!app.isPackaged && !process.env.WG_UPD_TEST) sendUpd({ state: 'dev' }); else upd.check(); return true; });
-ipcMain.handle('upd:install', async () => { if (upd && upd.install(true)) { installing = true; app.quit(); } });
+ipcMain.handle('upd:install', async () => { ds.preUpdate(app.getPath('userData'), app.getVersion()); if (upd && upd.install(true)) { installing = true; app.quit(); } });
 
 ipcMain.handle('data:load', async () => { try { return fs.readFileSync(dataFile(), 'utf8'); } catch { return null; } });
-ipcMain.handle('data:save', async (_e, json) => {
-  try {
-    if (typeof json !== 'string' || json.length < 20 || json.length > 40e6) return false;
-    atomicWrite(dataFile(), json);
-    const dir = path.join(app.getPath('userData'), 'backups'); fs.mkdirSync(dir, { recursive: true });
-    const d = new Date(), name = 'data-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
-    fs.writeFileSync(path.join(dir, name), json);
-    fs.readdirSync(dir).filter(f => /^data-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse().slice(7).forEach(f => { try { fs.unlinkSync(path.join(dir, f)); } catch {} });
-    return true;
-  } catch { return false; }
-});
+ipcMain.handle('data:save', async (_e, json) => ds.save(app.getPath('userData'), json, dsState));
 ipcMain.handle('file:auto', async (_e, name, data) => {
   const dirs = [path.join(app.getPath('desktop'), 'White Glove')];
   for (const d of dirs) {

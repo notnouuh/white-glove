@@ -68,7 +68,7 @@ case 'txcsv':$('#txf').click();break;case 'import':$('#bkf').click();break;
 
 
 
- case 'restart':wg.updInstall();break;case 'upd':if(UV.ready){wg.updInstall()}else{UCHK=true;toast('Checking for updates\u2026');wg.updCheck()}break}}
+ case 'restart':flushMirror().then(()=>wg.updInstall());break;case 'upd':if(UV.ready){flushMirror().then(()=>wg.updInstall())}else{UCHK=true;toast('Checking for updates\u2026');wg.updCheck()}break}}
 
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('[data-fi]')){UIB=true;const r=t.closest('[draggable]');if(r)r.draggable=false}});document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('[data-fi]')){const r=t.closest('.acr');if(r&&r.dataset.tsec)r.draggable=true;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('[data-fi]'))return;UIB=false;if(UIP){UIP=false;render()}},0)}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('[data-goal]')&&NGE){setTimeout(()=>{if(NGE&&!document.activeElement.matches('[data-goal]')){NGE=null;if(tab=='nut')render()}},0)}});

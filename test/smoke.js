@@ -11,13 +11,16 @@ try{unlock();}catch(e){}
 for(const t of ['overview','fin','inv','charts','nut','lift','body','proto','cfg']){try{go(t);await w(250);if(!document.querySelector('#main').innerText.trim())errs.push('empty tab '+t)}catch(e){errs.push(t+': '+e.message)}}
 const esc=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
 for(const [t,sel,id] of [['nut','[data-nadd]','nmod'],['body','[data-bwlog]','bwmod'],['proto','[data-padd]','mmod'],['overview','[data-calday]','']]){try{go(t);await w(250);const b=document.querySelector(sel);if(!b){errs.push('missing button '+sel+' on '+t);continue}b.click();await w(250);if(id&&!document.getElementById(id))errs.push('clicking '+sel+' did not open #'+id);esc();await w(150)}catch(e){errs.push(sel+': '+e.message)}}
-try{const fx=${fixture};const m=migrateBackup(JSON.parse(JSON.stringify(fx)));if(checkBackup(m)||m.schema!==SCHEMA)errs.push('v1 backup did not migrate cleanly');if(!checkBackup({tx:'x'})||!checkBackup(null)||!checkBackup({tx:[],schema:999})||!checkBackup({tx:[],hold:{}}))errs.push('bad backups were not rejected');if(!(await wg.dataSave(JSON.stringify(fx))&&JSON.parse(await wg.dataLoad()).bw.length==1))errs.push('backup file round trip failed')}catch(e){errs.push('backup checks: '+e.message)}
-try{const keep=JSON.stringify(S.profile);S.profile={name:'T',salt:'abc',hash:await hp('hunter22','abc')};const a=await pwOk('hunter22'),v=S.profile.v,b=await pwOk('hunter22'),c=await pwOk('wrong');if(!(a&&v==2&&b&&!c))errs.push('passcode migration failed '+[a,v,b,c]);S.profile=JSON.parse(keep)}catch(e){errs.push('passcode: '+e.message)}
+try{const fx=${fixture};const m=migrateBackup(JSON.parse(JSON.stringify(fx)));if(checkBackup(m)||m.schema!==SCHEMA)errs.push('v1 backup did not migrate cleanly');if(!checkBackup({tx:'x'})||!checkBackup(null)||!checkBackup({tx:[],schema:999})||!checkBackup({tx:[],hold:{}}))errs.push('bad backups were not rejected');if(!((await wg.dataSave(JSON.stringify(fx)))===true&&JSON.parse(await wg.dataLoad()).bw.length==1))errs.push('backup file round trip failed')}catch(e){errs.push('backup checks: '+e.message)}
+try{const keep=S.profile;S.profile={name:'T',salt:'abc',hash:await hp('hunter22','abc')};const a=await pwOk('hunter22'),v=S.profile.v,b=await pwOk('hunter22'),c=await pwOk('wrong');if(!(a&&v==2&&b&&!c))errs.push('passcode migration failed '+[a,v,b,c]);S.profile=keep}catch(e){errs.push('passcode: '+e.message)}
 await w(300);return JSON.stringify(errs)})()`;
 let errs = null;
 for (let attempt = 1; attempt <= 2 && (errs === null || errs.length); attempt++) {
   try { fs.unlinkSync(out); } catch {}
-  spawnSync(electron, ['--no-sandbox', path.join(__dirname, '..')], { env: Object.assign({}, process.env, { WG_SHOT: png, WG_JS: js, WG_OUT: out }), timeout: 120000, stdio: 'ignore' });
+  // a throwaway profile per run, so leftovers from an earlier run can't trip the backup shrink guard
+  const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'wg-smoke-'));
+  spawnSync(electron, ['--no-sandbox', '--user-data-dir=' + ud, path.join(__dirname, '..')], { env: Object.assign({}, process.env, { WG_SHOT: png, WG_JS: js, WG_OUT: out }), timeout: 120000, stdio: 'ignore' });
+  try { fs.rmSync(ud, { recursive: true, force: true }); } catch {}
   errs = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : ['the app did not report back (crash or timeout)'];
 }
 if (errs.length) { console.error('Smoke test failed:\n' + errs.join('\n')); process.exit(1); }

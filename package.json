@@ -1,12 +1,12 @@
 {
   "name": "white-glove",
-  "version": "2.393.0",
+  "version": "2.394.0",
   "description": "Your life dashboard",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "lint": "node test/lint.js",
-    "test": "node test/lint.js && node test/functions.js && node test/updater.js && node test/smoke.js",
+    "test": "node test/lint.js && node test/functions.js && node test/updater.js && node test/datasafe.js && node test/smoke.js",
     "pack": "electron-builder --dir --win --x64"
   },
   "keywords": [],
@@ -29,6 +29,7 @@
       "main.js",
       "preload.js",
       "updater.js",
+      "datasafe.js",
       "app/**/*",
       "build/icon.png",
       "package.json"

@@ -10,7 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Roth IRA and 401(k) contribution limits now come from a per-year table (2027: IRA $7,500, 401(k) $25,500), so the new year rolls over automatically']};
+'Safer backups: a sudden big drop in your data no longer overwrites the backup file, there is a first-of-day snapshot, a snapshot is taken before each update installs, and the app keeps a second older recovery copy']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
