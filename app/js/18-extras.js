@@ -10,7 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Safer backups: a sudden big drop in your data no longer overwrites the backup file, there is a first-of-day snapshot, a snapshot is taken before each update installs, and the app keeps a second older recovery copy']};
+'Total Gain / Loss now shows how much is price change and how much is fund distributions, and the YTD gain (from Jan 1, 2027) includes distributions you received this year']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;

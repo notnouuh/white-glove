@@ -258,6 +258,7 @@
 "importMfp",
 "importTxCsv",
 "inR",
+"incLine",
 "incOf",
 "isCash",
 "isFund",
@@ -423,4 +424,5 @@
 "wxLoad",
 "yrStart",
 "ytdAll",
+"ytdInc",
 "ytdOne"]
