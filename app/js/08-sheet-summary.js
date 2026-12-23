@@ -13,7 +13,7 @@ let SUMB=false;
 let GST={cfg:false,signed:false,email:'',cid:''};
 const gRefresh=async()=>{try{GST=await wg.gStatus()}catch(e){}};gRefresh();
 async function sumLoad(quiet){const g=S.sum;if(!g||!g.id||SUMB)return;SUMB=true;
- try{const own=(g.ranges||[]).map(sumNorm).filter(Boolean),extra=[];(S.accts||[]).forEach(a=>{const n=sumNorm(a.link);if(n&&!own.includes(n)&&!extra.includes(n))extra.push(n)});const all=[...own,...extra];if(!all.length)throw new Error('Add the cells you want it to read.');
+ try{const own=(g.ranges||[]).map(sumNorm).filter(Boolean),extra=[];(S.accts||[]).forEach(a=>{const n=sumNorm(a.link);if(n&&!own.includes(n)&&!extra.includes(n))extra.push(n)});[(S.cf||{}).inc,(S.cf||{}).exp].forEach(r=>{const n=sumNorm(r);if(n&&!own.includes(n)&&!extra.includes(n))extra.push(n)});const all=[...own,...extra];if(!all.length)throw new Error('Add the cells you want it to read.');
   const r=await wg.sumFetch(g.id,all);if(!r||!r.ok)throw new Error((r&&r.error)||'Couldn\u2019t reach the sheet.');
   const cells={},rows=[];(r.vr||[]).forEach((x,ix)=>{const mt=/^(?:'((?:[^']|'')+)'|([^!]+))!([A-Z]+)(\d+)/i.exec(x.range);if(!mt)return;const t=(mt[1]?mt[1].replace(/''/g,"'"):mt[2]).toLowerCase();let c0=0;for(const ch of mt[3].toUpperCase())c0=c0*26+ch.charCodeAt(0)-64;c0--;const r0=+mt[4]-1;if(isNm(all[ix])&&x.values&&x.values[0])cells['name:'+all[ix].toLowerCase()]=x.values[0][0];(x.values||[]).forEach((row,ri)=>row.forEach((v,ci)=>{cells[t+'!'+colL(c0+ci)+(r0+ri+1)]=v}));if(ix<own.length){(x.values||[]).forEach(row=>rows.push(row))}});
   S.sum.cells=cells;S.sum.rows=rows;S.sum.at=Date.now();S.sum.err='';save();if(!quiet)toast('Updated')}
