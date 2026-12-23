@@ -10,7 +10,8 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Live Charts: the index cards now show the Live / At close badge in the same place as every other ticker (top right of the price), not at the bottom left']};
+'Net Worth now uses one calculation everywhere (investments + all accounts \u2212 debts), so the Overview widget, Finance card, history chart and YTD chip agree',
+'Gain and day-change percentages no longer count cash (SPAXX) in what they divide by; cash still counts toward net worth']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
