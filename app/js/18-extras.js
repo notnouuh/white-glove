@@ -10,8 +10,10 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Protocol: cleaner syringes (soft blue tint, one crisp fill line, ticks that light up to the dose)',
-'Protocol: Dose History is now half-width, with a new Supply card that shows your vials as a segmented bar and warns you 30 days before you run out. Add vials in a medication\u2019s form.']};
+'Settings: now split into tabs (General, Security, Notifications, Connections, Data) so there is no more scrolling to find things',
+'New Appearance option: Even out charts. Pie charts, bars and rings show equal slices so no real proportions are visible',
+'Protocol: Supply card can now be edited (pencil or Add vials), Dose History and Supply are the same size, and logging or deleting a dose in history keeps your vial count right',
+'Syringes keep their classic look with the new soft blue fill. The Health tab icon is now a heart']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;

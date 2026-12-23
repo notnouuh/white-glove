@@ -27,12 +27,12 @@ if(e.target.closest&&e.target.closest('[data-cext]')){CH.ext=CH.ext!==true;rende
  const r=e.target.closest('[data-r]');if(r&&r.closest('.rng')){rng=r.dataset.r;render();return}
  const wa=e.target.closest('[data-wa]');if(wa){const a=wa.dataset.wa,L=lay(),k=L.findIndex(x=>x.id==wa.dataset.i);if(a=='H')L[k].on=false;else if(a=='S')L[k].on=true;else if(a=='Z')L[k].w={s:'m',m:'l',l:'s'}[L[k].w];else{const v=L.map((x,j)=>x.on?j:-1).filter(j=>j>=0),o=v[v.indexOf(k)+(a=='L'?-1:1)];if(o!==undefined)[L[k],L[o]]=[L[o],L[k]]}save();render();return}
  const pd=e.target.closest('[data-pdose]');if(pd){const m=(S.meds||[]).find(x=>x.id==pd.dataset.pdose);if(m&&!SYAN){const go2=()=>{S.dlog=S.dlog||[];const site=medSite(m);S.dlog.push({id:uid(),med:m.id,ts:Date.now(),dose:m.dose||'',site,draw:m.draw||null,route:m.route||''});delete m.sov;if(m.stock>0)m.stock--;if(vOf(m)!=null&&m.draw>0)m.vials=Math.max(0,+(m.vials-m.draw/(m.vml||10)).toFixed(3));save();render();toast('Logged '+m.name)},sv=pd.closest('.card').querySelector('svg.syr');if(sv){SYAN=true;pushSyr(sv,()=>{SYAN=false;go2()})}else go2()}return}
- if(e.target.closest('[data-padd]')){medModal();return}if(e.target.closest('[data-bwlog]')){bwModal();return}
+ if(e.target.closest('[data-sup]')){supModal();return}if(e.target.closest('[data-padd]')){medModal();return}if(e.target.closest('[data-bwlog]')){bwModal();return}
  {const de=e.target.closest('[data-dedit]');if(de&&!e.target.closest('[data-del]')){doseModal(de.dataset.dedit);return}}
  if(e.target.closest('[data-hpe]')){HEDP=!HEDP;render();return}if(e.target.closest('[data-hadd]')){doseModal();return}
  const ps=e.target.closest('[data-pside]');if(ps){const m=(S.meds||[]).find(x=>x.id==ps.dataset.pside);if(m){const cur=medSite(m),o=/Left/.test(cur)?cur.replace('Left','Right'):cur.replace('Right','Left');m.sov=o;save();render()}return}
  const pe=e.target.closest('[data-pedit]');if(pe){medModal(pe.dataset.pedit);return}
- const dl=e.target.closest('[data-del]');if(dl){const hh=dl.dataset.del=='hold'?S.hold.find(x=>x.id==dl.dataset.id):null,ha=hh?acctOf(hh):null;S[dl.dataset.del]=S[dl.dataset.del].filter(x=>x.id!=dl.dataset.id);if(ha!=null)dropEmptyAcct(ha);save();render();return}
+ const dl=e.target.closest('[data-del]');if(dl){if(dl.dataset.del=='dlog'){const en=(S.dlog||[]).find(x=>x.id==dl.dataset.id),mm=en&&(S.meds||[]).find(x=>x.id==en.med);if(mm&&vOf(mm)!=null&&en.draw>0)mm.vials=+(mm.vials+en.draw/(mm.vml||10)).toFixed(3)}const hh=dl.dataset.del=='hold'?S.hold.find(x=>x.id==dl.dataset.id):null,ha=hh?acctOf(hh):null;S[dl.dataset.del]=S[dl.dataset.del].filter(x=>x.id!=dl.dataset.id);if(ha!=null)dropEmptyAcct(ha);save();render();return}
  const ch=e.target.closest('[data-chip]');if(ch){$('#cf input').value=ch.textContent;$('#cf').requestSubmit();return}
  const b=e.target.closest('[data-act]');if(!b)return;act(b.dataset.act,b)});
 function act(a,b){switch(a){
@@ -73,7 +73,7 @@ case 'txcsv':$('#txf').click();break;case 'import':$('#bkf').click();break;
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('[data-fi]')){UIB=true;const r=t.closest('[draggable]');if(r)r.draggable=false}});document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('[data-fi]')){const r=t.closest('.acr');if(r&&r.dataset.tsec)r.draggable=true;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('[data-fi]'))return;UIB=false;if(UIP){UIP=false;render()}},0)}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('[data-goal]')&&NGE){setTimeout(()=>{if(NGE&&!document.activeElement.matches('[data-goal]')){NGE=null;if(tab=='nut')render()}},0)}});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.matches('[data-frost]')){S.frost=t.checked;save();applyFrost();return}
+ if(t.matches('[data-even]')){S.evenCharts=t.checked;save();render();return}if(t.matches('[data-frost]')){S.frost=t.checked;save();applyFrost();return}
  if(t.matches('[data-ncfg]')){const c=NC().cfg,k=t.dataset.ncfg;c[k]=t.type=='checkbox'?t.checked:t.type=='number'?(num(t.value)||3):t.value;save();if(t.type=='checkbox')render();return}
  if(t.matches('[data-goal]')){const v=num(t.value);if(v>0){S.goals[t.dataset.goal]=v;save()}NGE=null;render();return}
  if(t.matches('[data-sd]')){splitOf()[t.dataset.sd].name=t.value.trim();save();render();return}
