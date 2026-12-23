@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- pages ---------- */
-const TABS=[['overview','Overview','grid'],['fin','Finances','wallet'],['inv','Investments','trend'],['charts','Live Charts','trend',1],['nut','Nutrition','heart'],['lift','Lifting','dumb'],['body','Body Weight','scale'],['proto','Protocol','pill'],['cfg','Settings','gear',1]];
+const TABS=[['overview','Overview','grid'],['fin','Finances','wallet'],['inv','Investments','trend'],['charts','Live Charts','trend',1],['nut','Nutrition','heart'],['lift','Lifting','dumb'],['body','Body Weight','scale'],['labs','Labs','heart',1],['proto','Protocol','pill'],['cfg','Settings','gear',1]];
 const V={};const PG={fin:{rng:'month',sort:'new'},nut:{rng:'today'},lift:{rng:'week'},inv:{sort:'acct',acct:'all'}};
 const hdr=(t,s,r)=>`<div class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div><div>${r||''}</div></div>`;
 const pgSel=(pg,k,list,cur)=>`<select data-pg="${pg}" data-k="${k}">${list.map(([v,l])=>`<option value="${v}"${v==cur?' selected':''}>${l}</option>`).join('')}</select>`;

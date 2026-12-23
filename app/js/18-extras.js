@@ -10,9 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Transactions CSV import: amounts in parentheses like (4.50) count as expenses, empty and zero rows are skipped, duplicates of what you already have are ignored, and you see how many were added or skipped',
-'Pop-ups: Esc now closes any pop-up, focus moves into it when it opens and returns to where you were when it closes',
-'Investments and Finances now show when prices and your Google Sheet were last updated, and turn amber if they are stale or a refresh failed']};
+'New Labs page under Health: cards for total testosterone, free testosterone, estradiol, hemoglobin and hematocrit with a green, red or blue range status and the change since your last reading, plus a Trend card where you tap a marker to see every draw. Ranges are typical adult male references and you can edit them',
+'Lifting split redesigned: a Monday to Sunday strip (Saturday is now a real day) where finished days check off and the strip slides to the new week, planned sets per day, training vs rest, and what is coming up next',
+'\u201cEven out charts\u201d is now Privacy mode: values stay hidden and charts show equal slices. The Roth IRA chart is no longer affected']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
