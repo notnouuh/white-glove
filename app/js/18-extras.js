@@ -10,7 +10,12 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'401(k) Contributions: when values are hidden the limit bar looks full and the limit amount is hidden, so neither shows how much you have contributed']};
+'Labs: Free testosterone is now labelled Free testosterone, serum, and the dotted Add lab results box is gone (use the + on each card)',
+'Labs: lab results are always visible, even when other values are hidden or in Privacy mode',
+'Labs: the range bar shows the unit next to the low and high numbers, and the typical range is the green bar with the dot along it',
+'Labs: after you add a result, the next one you add starts on the same draw date, so one draw is quick to enter',
+'Labs: the dot on each range bar is blue',
+'Labs: ranges are edited from a new icon beside Add lab, which lists every lab, instead of a small link on each card']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
