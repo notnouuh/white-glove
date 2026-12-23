@@ -10,6 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
+'Frosted sidebar on Windows 11 (Settings → Appearance turns it off)',
 'Buttons, cards, rows and sidebar items now squeeze slightly when pressed',
 'Damaged or hand-edited data is cleaned up on load, and bad backups are rejected with a clear message',
 'Background failures (backup file, prices, passcode upgrade, daily export) are now logged instead of silently ignored',
@@ -19,3 +20,7 @@ async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
 const R=sheet('pnote',`<form class="hsh hx"><div class="hb"><span></span><b>${esc(PATCH.title)}</b><button class="sv" type="button" data-c>Done</button></div><div style="padding:6px 22px 20px"><div class="sm" style="margin-bottom:10px">Updated to version ${esc(v)}</div><ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.4">${PATCH.items.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div></form>`)}
+
+/* ---------- frosted sidebar (Windows 11 only; off switch in Settings) ---------- */
+let MICA=false;function applyFrost(){document.body.classList.toggle('frost',MICA&&S.frost!==false)}
+wg.mica().then(v=>{MICA=!!v;applyFrost()}).catch(()=>{});

@@ -167,3 +167,6 @@ nav button,.card[data-act],.card[data-go],.tile,.row[data-act],.li[data-act],.pi
 nav button:active,.card[data-act]:active,.card[data-go]:active,.tile:active,.row[data-act]:active,.li[data-act]:active,.seg button:active,.hseg button:active,.hpk:active,.rq:active{transform:scale(.97)}
 .dash.edit .w:active{transform:none}
 @media (prefers-reduced-motion:reduce){nav button:active,.card:active,.tile:active,.btn:active,.ib:active{transform:none}}
+
+/* frosted sidebar (Windows 11 Mica) */
+body.frost,body.frost #tb{background:transparent}body.frost aside{background:rgba(250,250,250,.4)}

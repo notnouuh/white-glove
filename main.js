@@ -33,13 +33,15 @@ ipcMain.handle = (ch, fn) => _h(ch, (e, ...a) => trusted(e) ? fn(e, ...a) : null
 const tfetch = (u, o = {}, ms = 15000) => fetch(u, Object.assign({ signal: AbortSignal.timeout(ms) }, o));
 const dataFile = () => path.join(app.getPath('userData'), 'whiteglove-data.json');
 const atomicWrite = (f, data) => { const t = f + '.tmp'; fs.writeFileSync(t, data); fs.renameSync(t, f); };
+// Windows 11 (22H2+) can draw a Mica backdrop behind the sidebar; older systems keep the solid colour.
+const MICA = process.platform === 'win32' && (() => { try { return parseInt(require('os').release().split('.')[2], 10) >= 22621; } catch { return false; } })();
 function create() {
   const st = process.env.WG_SHOT ? null : loadState();
   win = new BrowserWindow({
     width: 1240, height: 820, minWidth: 900, minHeight: 600, ...(st ? st.bounds : {}),
-    backgroundColor: '#FAFAFA', icon: path.join(__dirname, 'build', 'icon.png'), title: 'White Glove', autoHideMenuBar: true,
+    backgroundColor: MICA ? '#00000000' : '#FAFAFA', ...(MICA ? { backgroundMaterial: 'mica' } : {}), icon: path.join(__dirname, 'build', 'icon.png'), title: 'White Glove', autoHideMenuBar: true,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#FAFAFA', symbolColor: '#3D3D3A', height: 40 },
+    titleBarOverlay: { color: MICA ? '#00000000' : '#FAFAFA', symbolColor: '#3D3D3A', height: 40 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
@@ -70,6 +72,7 @@ function create() {
   }
 }
 
+ipcMain.handle('win:mica', async () => MICA);
 ipcMain.handle('upd:get', async () => ({ version: app.getVersion(), url: feedUrl(), ready: !!(upd && upd.isReady()) }));
 ipcMain.handle('upd:set', async (_e, url) => { atomicWrite(updFile(), JSON.stringify({ url: (url || '').trim() })); return true; });
 ipcMain.handle('upd:check', async () => { if (!app.isPackaged && !process.env.WG_UPD_TEST) sendUpd({ state: 'dev' }); else upd.check(); return true; });
