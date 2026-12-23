@@ -10,6 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
+'Number roll-up animation is slower and smoother',
 'Index futures now come straight from the futures quote (overnight moves included) and the close baseline is fixed',
 'Softer, paler frosted look to match the design mock-up',
 'Smoother page-to-page transitions (plain fade, numbers no longer count up from zero)',
