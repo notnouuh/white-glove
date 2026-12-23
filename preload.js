@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 let ucb = null;
 ipcRenderer.on('upd', (_e, o) => ucb && ucb(o));
 contextBridge.exposeInMainWorld('wg', {
+  dataLoad: () => ipcRenderer.invoke('data:load'),
+  dataSave: j => ipcRenderer.invoke('data:save', j),
   saveFile: (n, d) => ipcRenderer.invoke('file:save', n, d),
   autoExport: (n, d) => ipcRenderer.invoke('file:auto', n, d),
   hasKey: () => ipcRenderer.invoke('key:has'),

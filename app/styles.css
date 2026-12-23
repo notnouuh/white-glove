@@ -159,3 +159,4 @@ td.empty::before{display:none}
 
 #tb{transition:box-shadow .2s}#tb.scr{box-shadow:0 .5px 0 rgba(0,0,0,.12)}
 .amt,.sv,.nwv,b,.hxh input,td{font-variant-numeric:tabular-nums}
+.swh{color:#d92b21;font-size:12px;text-align:center;padding:0 16px 6px}.swh[hidden]{display:none}.hx .sv:disabled{opacity:.4;cursor:default}

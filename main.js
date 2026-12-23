@@ -31,6 +31,7 @@ const trusted = e => { try { return new URL(e.senderFrame.url).protocol === 'fil
 const _h = ipcMain.handle.bind(ipcMain);
 ipcMain.handle = (ch, fn) => _h(ch, (e, ...a) => trusted(e) ? fn(e, ...a) : null);
 const tfetch = (u, o = {}, ms = 15000) => fetch(u, Object.assign({ signal: AbortSignal.timeout(ms) }, o));
+const dataFile = () => path.join(app.getPath('userData'), 'whiteglove-data.json');
 const atomicWrite = (f, data) => { const t = f + '.tmp'; fs.writeFileSync(t, data); fs.renameSync(t, f); };
 function create() {
   const st = process.env.WG_SHOT ? null : loadState();
@@ -42,6 +43,9 @@ function create() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
+  { const crashes = []; const logC = (w) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'crash.log'), new Date().toISOString() + ' ' + w + '\n'); } catch {} };
+    win.webContents.on('render-process-gone', (_e, d) => { logC('render-process-gone ' + (d && d.reason)); const now = Date.now(); crashes.push(now); while (crashes.length && now - crashes[0] > 60000) crashes.shift(); if (crashes.length <= 3 && win && !win.isDestroyed()) setTimeout(() => { try { win.reload(); } catch {} }, 500); });
+    let hung = false; win.on('unresponsive', () => { hung = true; logC('unresponsive'); setTimeout(() => { try { if (hung && win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); } catch {} }, 20000); }); win.on('responsive', () => { hung = false; }); }
   if (st && st.max) win.maximize();
   if (!process.env.WG_SHOT) { let t = null; const sv = () => { clearTimeout(t); t = setTimeout(saveState, 400); }; ['move', 'resize', 'maximize', 'unmaximize'].forEach(ev => win.on(ev, sv)); win.on('close', saveState); }
   win.loadFile(path.join(__dirname, 'app', 'index.html'), process.env.WG_SHOT ? { query: { nosplash: '1' } } : undefined);
@@ -71,6 +75,18 @@ ipcMain.handle('upd:set', async (_e, url) => { atomicWrite(updFile(), JSON.strin
 ipcMain.handle('upd:check', async () => { if (!app.isPackaged && !process.env.WG_UPD_TEST) sendUpd({ state: 'dev' }); else upd.check(); return true; });
 ipcMain.handle('upd:install', async () => { if (upd && upd.install(true)) { installing = true; app.quit(); } });
 
+ipcMain.handle('data:load', async () => { try { return fs.readFileSync(dataFile(), 'utf8'); } catch { return null; } });
+ipcMain.handle('data:save', async (_e, json) => {
+  try {
+    if (typeof json !== 'string' || json.length < 20 || json.length > 40e6) return false;
+    atomicWrite(dataFile(), json);
+    const dir = path.join(app.getPath('userData'), 'backups'); fs.mkdirSync(dir, { recursive: true });
+    const d = new Date(), name = 'data-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
+    fs.writeFileSync(path.join(dir, name), json);
+    fs.readdirSync(dir).filter(f => /^data-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse().slice(7).forEach(f => { try { fs.unlinkSync(path.join(dir, f)); } catch {} });
+    return true;
+  } catch { return false; }
+});
 ipcMain.handle('file:auto', async (_e, name, data) => {
   const dirs = [path.join(app.getPath('desktop'), 'White Glove')];
   for (const d of dirs) {
