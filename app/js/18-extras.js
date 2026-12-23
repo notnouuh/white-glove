@@ -10,6 +10,8 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
+'Body Weight: history on the left, graph on the right',
+'Reminder "In 1 hour" is now exactly one hour from now (it used to round up to the next half hour)',
 'Calendar: the fifth event colour is orange again',
 'Index futures now show whenever the market is closed (nights, pre-market, weekends), not just Sunday evening',
 'Real overnight prices (Blue Ocean session, 8 PM to 4 AM) on tickers in Live Charts',
