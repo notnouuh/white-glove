@@ -178,3 +178,6 @@ body.frost nav button.on{background:rgba(255,255,255,.6)}body.frost nav button:h
 
 /* blue caret like iOS, so the blinking cursor in pop-ups looks intentional */
 input,textarea{caret-color:#2f6bff}
+
+/* hidden amounts: don't leak account weights through bar widths */
+body:not(.rv) .wmask{display:flex}body:not(.rv) .wmask>i{width:auto!important;flex:1 1 0}
