@@ -10,7 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'401(k) Contributions: the limit percentage is hidden with your other values, and in Privacy mode the bar is drawn at an even half so it shows nothing real']};
+'401(k) Contributions: when values are hidden the limit bar looks full and the limit amount is hidden, so neither shows how much you have contributed']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
