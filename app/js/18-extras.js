@@ -10,10 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Settings: now split into tabs (General, Security, Notifications, Connections, Data) so there is no more scrolling to find things',
-'New Appearance option: Even out charts. Pie charts, bars and rings show equal slices so no real proportions are visible',
-'Protocol: Supply card can now be edited (pencil or Add vials), Dose History and Supply are the same size, and logging or deleting a dose in history keeps your vial count right',
-'Syringes keep their classic look with the new soft blue fill. The Health tab icon is now a heart']};
+'Transactions CSV import: amounts in parentheses like (4.50) count as expenses, empty and zero rows are skipped, duplicates of what you already have are ignored, and you see how many were added or skipped',
+'Pop-ups: Esc now closes any pop-up, focus moves into it when it opens and returns to where you were when it closes',
+'Investments and Finances now show when prices and your Google Sheet were last updated, and turn amber if they are stale or a refresh failed']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
@@ -22,5 +21,11 @@ const R=sheet('pnote',`<form class="hsh hx"><div class="hb"><span></span><b>${es
 /* ---------- frosted sidebar: soft gradient behind a translucent sidebar and top bar (Settings turns it off) ---------- */
 /* window buttons (minimise/close) follow the page colour, including the dimmed backdrop behind pop-ups */
 let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out)'),b=document.body.classList.contains('frost')?[235,213,248]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
-function applyFrost(){document.body.classList.toggle('frost',S.frost!==false);ovSync()}
+function applyFrost(){document.body.classList.toggle('frost',S.frost!==false);document.body.classList.toggle('ev',!!S.evenCharts);ovSync()}
 applyFrost();new MutationObserver(ovSync).observe(document.body,{childList:true});
+
+/* Shared pop-up behaviour: Esc closes the top-most pop-up, focus moves in on open and returns to the opener on close. */
+{const MS='.ovl:not(.out),#hmod,#rmod,#amod,#dmodl,.mdl',top=()=>{const a=[...document.querySelectorAll(MS)];return a[a.length-1]||null},ops=new WeakMap();let LF=null;
+const sig=el=>{if(!el||!el.getAttribute)return '';if(el.id)return '#'+el.id;const d=[...el.attributes].find(x=>x.name.startsWith('data-'));return d?el.tagName.toLowerCase()+'['+d.name+'="'+String(d.value).replace(/"/g,'')+'"]':''};let LS='';document.addEventListener('focusin',e=>{if(!(e.target.closest&&e.target.closest(MS))){LF=e.target;LS=sig(e.target)}});
+document.addEventListener('keydown',e=>{if(e.key!='Escape'||e.defaultPrevented||document.querySelector('.hpm:not(.out)'))return;const m=top();if(!m)return;const b=m.querySelector('[data-c],[data-done]');if(b){e.preventDefault();b.click()}});
+new MutationObserver(ms=>{ms.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType==1&&n.matches&&n.matches(MS)){ops.set(n,[LF,LS]);if(!n.contains(document.activeElement)){if(!n.hasAttribute('tabindex'))n.tabIndex=-1;try{n.focus({preventScroll:true})}catch(e){}}}});r.removedNodes.forEach(n=>{if(n.nodeType==1&&ops.has(n)){const [o0,sg]=ops.get(n);ops.delete(n);const rest=top();if(rest){if(!rest.contains(document.activeElement))try{rest.focus({preventScroll:true})}catch(e){}return}let o=o0&&document.contains(o0)?o0:null;if(!o&&sg)try{o=document.querySelector(sg)}catch(e){}if(o)try{o.focus({preventScroll:true})}catch(e){}}})})}).observe(document.body,{childList:true})}

@@ -188,3 +188,6 @@ input,textarea{caret-color:#2f6bff}
 [data-grp]:not(.wrev) .cfe{stroke:#00a3ff!important}[data-grp]:not(.wrev) .cfs{stroke:#2f6bff!important}[data-grp]:not(.wrev) .cfdE{background:#00a3ff!important}[data-grp]:not(.wrev) .cfdS{background:#2f6bff!important}
 .cfh{display:none}[data-grp]:not(.wrev) .cfh{display:inline}[data-grp]:not(.wrev) .cfr{display:none}
 .nwy{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.22);color:#fff}
+
+.stabs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}.stabs button{all:unset;cursor:pointer;padding:8px 18px;border-radius:10px;font-size:13px;font-weight:500;color:var(--mut);background:transparent;transition:background .12s,color .12s}.stabs button:hover{background:var(--hover);color:var(--ink)}.stabs button.on{background:#2f6bff;color:#fff}.stabs button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
+body.ev .amt .eye{display:none!important}
