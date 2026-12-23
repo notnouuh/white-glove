@@ -186,6 +186,6 @@ input,textarea{caret-color:#2f6bff}
 
 /* income flow ring: while amounts are hidden, show an even split so the savings rate isn't leaked */
 [data-grp]:not(.wrev) .cfe{stroke-dasharray:169.6 339.3!important;stroke-dashoffset:0!important}[data-grp]:not(.wrev) .cfs{stroke-dasharray:169.6 339.3!important;stroke-dashoffset:-169.6!important}
-[data-grp]:not(.wrev) .cfe{stroke:#ff8a3d!important}[data-grp]:not(.wrev) .cfs{stroke:#2f6bff!important}[data-grp]:not(.wrev) .cfdE{background:#ff8a3d!important}[data-grp]:not(.wrev) .cfdS{background:#2f6bff!important}
+[data-grp]:not(.wrev) .cfe{stroke:#00a3ff!important}[data-grp]:not(.wrev) .cfs{stroke:#2f6bff!important}[data-grp]:not(.wrev) .cfdE{background:#00a3ff!important}[data-grp]:not(.wrev) .cfdS{background:#2f6bff!important}
 .cfh{display:none}[data-grp]:not(.wrev) .cfh{display:inline}[data-grp]:not(.wrev) .cfr{display:none}
 .nwy{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.22);color:#fff}
