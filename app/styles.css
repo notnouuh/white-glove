@@ -175,3 +175,6 @@ body.frost aside{background:linear-gradient(180deg,#e5f0ff 0%,#e7e8fc 50%,#f4e7f
 body.frost main{background:linear-gradient(115deg,#f6f7ff 0%,#faf8fd 55%,#fff8fb 100%);border-color:rgba(255,255,255,.8);box-shadow:-6px 0 24px rgba(120,110,170,.06)}
 body.frost main.flush{background:linear-gradient(115deg,#f6f7ff 0%,#faf8fd 55%,#fff8fb 100%)}
 body.frost nav button.on{background:rgba(255,255,255,.6)}body.frost nav button:hover{background:rgba(255,255,255,.45)}
+
+/* blue caret like iOS, so the blinking cursor in pop-ups looks intentional */
+input,textarea{caret-color:#2f6bff}

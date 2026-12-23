@@ -10,10 +10,8 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Live Charts: the refresh icon is now a clear "Refresh prices" button',
-'Today\u2019s Workout widget shows just the workout name and how many exercises are planned',
-'Body Weight: History and graph cards match the Overview calendar in size and shape',
-'Patch notes now list only the latest update']};
+'Blue text cursor in pop-ups and fields',
+'Finances: "Update Balance" on the Amex card now opens a pop-up like the rest of the app']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
