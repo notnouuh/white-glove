@@ -4,7 +4,7 @@ const TR=['today','week','month','year','all'],CR=['week','month','year'];
 const SORT_TX=[['new','Newest'],['old','Oldest'],['big','Largest'],['small','Smallest']];
 const sortTx=(a,so)=>[...a].sort((p,q)=>so=='old'?p.date.localeCompare(q.date)||p.id-q.id:so=='big'?q.amt-p.amt:so=='small'?p.amt-q.amt:q.date.localeCompare(p.date)||q.id-p.id);
 const CHV=(r,d)=>`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block">${d?(r?'<polyline points="3 3 8 8 3 13"/><polyline points="9 3 14 8 9 13"/>':'<polyline points="13 3 8 8 13 13"/><polyline points="7 3 2 8 7 13"/>'):(r?'<polyline points="6 3 11 8 6 13"/>':'<polyline points="10 3 5 8 10 13"/>')}</svg>`;
-let CALM=0,HMO=0;const CALC=['#2f6bff','#00a3ff','#5b4bff','#00c2c7','#8fb4ff','#b9d0ff'];
+let CALM=0,HMO=0;const CALC=['#2f6bff','#00a3ff','#5b4bff','#00c2c7','#ff8a3d','#b9d0ff'];
 const calArr=()=>{if(Array.isArray(S.cal)){S.cev=(S.cev||[]).concat(S.cal);S.cal={}}if(!Array.isArray(S.cev))S.cev=[];return S.cev};
 const calEv=d=>calArr().filter(e=>e.d==d).sort((a,b)=>(a.tm||'99:99').localeCompare(b.tm||'99:99'));
 const calTm=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number),ap=h>=12?'p':'a';return ((h%12)||12)+(m?':'+pad(m):'')+ap};

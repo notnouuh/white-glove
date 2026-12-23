@@ -9,7 +9,6 @@ contextBridge.exposeInMainWorld('wg', {
   hasKey: () => ipcRenderer.invoke('key:has'),
   setKey: k => ipcRenderer.invoke('key:set', k),
   updGet: () => ipcRenderer.invoke('upd:get'),
-  mica: () => ipcRenderer.invoke('win:mica'),
   updSet: u => ipcRenderer.invoke('upd:set', u),
   updCheck: () => ipcRenderer.invoke('upd:check'),
   updInstall: () => ipcRenderer.invoke('upd:install'),
