@@ -10,13 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs: new Add lab button for tracking any other test (WBC, RBC and so on) with its own range',
-'Labs: every card has its own add button, and ranges can be edited from the card or the Trend panel to match your lab report',
-'Labs: the trend picker matches the Settings tabs',
-'Body Weight: history weight and change are centred, and the chart has a key for latest and previous weigh-ins',
-'Lifting: Saturday is now a rest day by default',
-'Lifting: Back sessions are orange, the other sessions keep the blues',
-'Lifting: day cards are taller, and Week load and Rhythm are gone']};
+'Labs: Add lab now matches the other pop-ups, with the name up top, then unit, low and high',
+'Labs: click a tile to add a result for just that test',
+'Body Weight: History columns are evenly spaced']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
