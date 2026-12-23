@@ -10,8 +10,8 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Net Worth now uses one calculation everywhere (investments + all accounts \u2212 debts), so the Overview widget, Finance card, history chart and YTD chip agree',
-'Gain and day-change percentages no longer count cash (SPAXX) in what they divide by; cash still counts toward net worth']};
+'Protocol: cleaner syringes (soft blue tint, one crisp fill line, ticks that light up to the dose)',
+'Protocol: Dose History is now half-width, with a new Supply card that shows your vials as a segmented bar and warns you 30 days before you run out. Add vials in a medication\u2019s form.']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
