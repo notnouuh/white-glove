@@ -10,6 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
+'Overview: removed the "Add Widgets" chips',
 'Body Weight: history on the left, graph on the right',
 'Reminder "In 1 hour" is now exactly one hour from now (it used to round up to the next half hour)',
 'Calendar: the fifth event colour is orange again',
