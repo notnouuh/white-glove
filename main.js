@@ -238,6 +238,20 @@ async function yAuth() {
   const crumb = await c.text(); if (!c.ok || !crumb || crumb.length > 40) throw new Error('crumb');
   yCrumb = { ck, crumb, exp: Date.now() + 3600e3 }; return yCrumb;
 }
+ipcMain.handle('px:ovn', async (_e, list) => {
+  try {
+    if (!Array.isArray(list)) return {};
+    const syms = list.slice(0, 40).map(cleanSym).filter(Boolean); if (!syms.length) return {};
+    const a = await yAuth();
+    const res = await tfetch('https://query1.finance.yahoo.com/v7/finance/quote?overnightPrice=true&symbols=' + encodeURIComponent(syms.join(',')) + '&crumb=' + encodeURIComponent(a.crumb), { headers: Object.assign({ cookie: a.ck }, UA) });
+    if (!res.ok) return {};
+    const j = await res.json(), out = {};
+    ((j.quoteResponse && j.quoteResponse.result) || []).forEach(q => {
+      if (q.overnightMarketPrice > 0) out[q.symbol] = { p: q.overnightMarketPrice, c: q.overnightMarketChange, pc: q.overnightMarketChangePercent, t: (q.overnightMarketTime || 0) * 1000, state: q.marketState };
+    });
+    return out;
+  } catch { return {}; }
+});
 ipcMain.handle('px:info', async (_e, sym) => {
   try {
     sym = cleanSym(sym); const a = await yAuth();
