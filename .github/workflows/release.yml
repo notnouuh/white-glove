@@ -27,7 +27,9 @@ jobs:
           if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
       - name: Install
         if: steps.ex.outputs.exists == 'false'
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+      - name: Dependency audit (shipped dependencies, high severity)
+        run: npm audit --omit=dev --audit-level=high
       - name: Checks (lint, no lost functions, updater safety, every tab opens)
         if: steps.ex.outputs.exists == 'false'
         timeout-minutes: 3

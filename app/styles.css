@@ -161,3 +161,9 @@ td.empty::before{display:none}
 .amt,.sv,.nwv,b,.hxh input,td{font-variant-numeric:tabular-nums}
 .swh{color:#d92b21;font-size:12px;text-align:center;padding:0 16px 6px}.swh[hidden]{display:none}.hx .sv:disabled{opacity:.4;cursor:default}
 .mxc{pointer-events:none}.mxs{cursor:pointer}
+
+/* press feedback: everything tappable gives a tiny, quick squeeze */
+nav button,.card[data-act],.card[data-go],.tile,.row[data-act],.li[data-act],.pill[data-act],.seg button,.hseg button,.ib,.rq,.hpk,.w[data-w]{transition:transform .12s cubic-bezier(.3,.7,.4,1.4),background .15s,box-shadow .15s}
+nav button:active,.card[data-act]:active,.card[data-go]:active,.tile:active,.row[data-act]:active,.li[data-act]:active,.seg button:active,.hseg button:active,.hpk:active,.rq:active{transform:scale(.97)}
+.dash.edit .w:active{transform:none}
+@media (prefers-reduced-motion:reduce){nav button:active,.card:active,.tile:active,.btn:active,.ib:active{transform:none}}
