@@ -10,10 +10,10 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Roth IRA Contributions now has its own eye, and its amounts stay hidden like everywhere else. The ring still shows your real progress, even in Privacy mode',
-'Labs: rows in Typical ranges look and behave like the rest of the app',
-'Protocol: the Dose History heading no longer gets cut off in a narrow window',
-'Icon buttons in Labs and Nutrition match the standard size']};
+'Overview: new Next Protocol widget shows your next dose, when it is due and how far to fill the syringe',
+'Investments: Total Portfolio Value is now solid blue, matching Net Worth on Finance Overview',
+'Investments: the three top tiles are now the same height as the ones on Finance Overview',
+'Frosted tiles are gone. Every tab now has clean white cards on a very soft grey page']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
