@@ -185,7 +185,18 @@ input,textarea{caret-color:#2f6bff}
 
 .stabs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}.stabs button{all:unset;cursor:pointer;padding:8px 18px;border-radius:10px;font-size:13px;font-weight:500;color:var(--mut);background:transparent;transition:background .12s,color .12s}.stabs button:hover{background:var(--hover);color:var(--ink)}.stabs button.on{background:#2f6bff;color:#fff}.stabs button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
 body.ev .amt .eye{display:none!important}
-.labg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.lzg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.lzg .lzt{grid-column:span 2}.lzg .lzt.wd{grid-column:span 3}
+.lzl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin:4px 0 20px;font-size:14px;line-height:22px;color:var(--mut)}.lzl button{all:unset;cursor:pointer}.lzl b{font-weight:600;color:var(--ink);margin:0 6px}.lzl button:hover{color:var(--ink)}.lzl button:hover b{text-decoration:underline;text-underline-offset:3px}.lzl button:focus-visible{outline:2px solid #2f6bff;outline-offset:3px;border-radius:4px}
+.lzt{min-height:200px;box-sizing:border-box;padding:18px 20px 16px;display:flex;flex-direction:column;overflow:hidden;cursor:pointer}
+.lzt:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
+.lzn{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:18px;font-weight:600;color:var(--ink)}.lzn span{min-width:0;overflow-wrap:anywhere}.lzn em{font-style:normal;white-space:nowrap;color:var(--mut)}
+.lzv{display:flex;align-items:baseline;margin-top:14px;min-width:0}.lzv b{font:400 42px/1 var(--serif);letter-spacing:-.01em;white-space:nowrap}.lzv small{font-size:13px;color:var(--mut);margin-left:6px;min-width:0;overflow-wrap:anywhere}
+.lzv em{margin-left:auto;padding-left:8px;display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:15px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.lzb{margin-top:auto;padding-top:14px;height:50px;box-sizing:border-box;display:flex;gap:4px;flex:none}.lzb i{flex:1;border-radius:3px;background:#e5e5e5}.lzb .on{background:#2f6bff}
+.lzr{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--mut);margin-top:8px}
+.lzt.bad{background:#e5342b;border-color:#e5342b}.lzt.bad .lzb i{background:rgba(0,0,0,.1)}.lzt.bad .lzb .on{background:rgba(0,0,0,.24)}.lzt.bad *{color:#fff}
+.lzh{margin-top:32px}.lzw{display:grid;grid-template-columns:repeat(3,calc((100% + 14px)/3));padding:0;height:112px;align-items:center;overflow:hidden}.lzw>div{padding-left:20px}.lzbv{font:400 30px/1 var(--serif)}.lzbv small{font:400 13px Inter,'Segoe UI',sans-serif;color:var(--mut);margin-left:6px}.lzbl{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:1100px){.lzg .lzt,.lzg .lzt.wd{grid-column:span 3}.lzg.odd .lzt:first-child{grid-column:span 6}.lzg.odd .lzt.wd:not(:first-child) .lzb,.lzg:not(.odd) .lzt.wd .lzb{gap:2px}}
 
 .lwh{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.lwh b{font-size:17px}
 .lstrip{display:grid;grid-template-columns:repeat(7,minmax(116px,1fr));gap:10px;overflow-x:auto;padding:2px}
@@ -206,7 +217,7 @@ body.ev .amt .eye{display:none!important}
 
 .ctg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:1150px){.ctg{grid-template-columns:1fr}}
 
-#main[data-tab=labs] .labg>.card:hover,#main[data-tab=proto] .card.pmc:hover{filter:brightness(.985)}
+#main[data-tab=labs] .lzg>.card:hover,#main[data-tab=proto] .card.pmc:hover{filter:brightness(.985)}
 
 .bwt td:last-child{position:relative}
 .nutsplit h2.dhh{margin-top:0;margin-right:132px;flex-wrap:wrap;gap:0 8px;line-height:1.2}.dhh span{white-space:nowrap}
@@ -217,3 +228,4 @@ main .wrap,main form.fm{background:#fff}
 .empty.wmt{height:82px;box-sizing:border-box;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.empty.wmt::before{display:none}
 .tpp{position:absolute;right:16px;bottom:14px}@media(max-width:1100px){.tpp{position:static;margin-top:8px}}
 .lsd.tdy .lsn,.lsd.tdy .lsn *{color:#fff!important}
+.top:hover .hv{opacity:1}
