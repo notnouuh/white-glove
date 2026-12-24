@@ -10,10 +10,10 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'New frosted tiles: the credit card and savings cards, Total Portfolio Value, the Nutrition macro tiles, Body Weight Goal, the Labs tiles, the Lifting week and the medication cards now use the soft blue and lavender frost',
-'Labs: each lab is told apart by the small coloured dot, and the range dot stays blue even when a result is out of range',
-'Frosted sidebar is gone from Settings. The sidebar stays white',
-'Body Weight: the delete button on a history row no longer pushes that row off-centre']};
+'Roth IRA Contributions now has its own eye, and its amounts stay hidden like everywhere else. The ring still shows your real progress, even in Privacy mode',
+'Labs: rows in Typical ranges look and behave like the rest of the app',
+'Protocol: the Dose History heading no longer gets cut off in a narrow window',
+'Icon buttons in Labs and Nutrition match the standard size']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
