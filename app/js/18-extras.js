@@ -10,12 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs has a new look: bigger numbers, range bars, and a red tile when something is out of range',
-'Every lab shows how much it went up or down since the draw before',
-'Set your Next Draw at the top of Labs. It counts down, shows on your calendar and reminds you the day before',
-'Add Results now takes a whole draw at once. Tap a lab to add just one result',
-'Tap Latest Draw to open, edit or delete past draws. Hover for the pencil to edit ranges or add a lab',
-'Under the tiles: days, weight change and doses logged between your last two draws']};
+'Labs tiles are bigger and fill the page',
+'Next Draw is now a button next to your latest draw',
+'The days, weight and doses row under the tiles is gone, so Labs is only blood work']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
