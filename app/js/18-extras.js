@@ -10,10 +10,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Overview: new Next Protocol widget shows your next dose, when it is due and how far to fill the syringe',
-'Investments: Total Portfolio Value is now solid blue, matching Net Worth on Finance Overview',
-'Investments: the three top tiles are now the same height as the ones on Finance Overview',
-'Frosted tiles are gone. Every tab now has clean white cards on a very soft grey page']};
+'The page background is now a lighter off-white that matches the sidebar']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
