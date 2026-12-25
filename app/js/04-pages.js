@@ -7,7 +7,7 @@ const pgSel=(pg,k,list,cur)=>`<select data-pg="${pg}" data-k="${k}">${list.map((
 const rngList=a=>a.map(k=>[k,RL[k]]);
 const del=(k,id)=>`<button class="hmin hvr" data-del="${k}" data-id="${id}" title="Delete"><i></i></button>`;
 V.overview=()=>{nwSnap();const L=lay(),vis=L.filter(x=>x.on),hid=L.filter(x=>!x.on);
- return hdr(`Hello ${esc(S.profile?S.profile.name:'there')}, <span style="font-weight:400">here\u2019s your overview</span>`,new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'')+
+ return snHead()+
  k4Banner()+`<div class="rng"><span class="sp"></span><button class="btn ghost" data-act="cust">${ic('cust',15)} ${ed?'Done':'Customize'}</button></div>
  <div class="dash ${ed?'edit':''}">${vis.map(x=>`<div class="w z${x.w}${x.id=='note'&&S.noteXL?' zxl':''}" data-w="${x.id}"${ed?` draggable="true" data-tsec="ov" data-csym="${x.id}" style="cursor:grab"`:''}>${ed?`<span class="xdel" data-wx="${x.id}" title="Remove">${ic('close',12)}</span><span class="rsz" data-rsz="${x.id}" title="Drag to resize"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20 11.5A8.5 8.5 0 0 1 11.5 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span>`:''}${W(x)}</div>`).join('')||'<div class="empty" style="grid-column:1/-1">No widgets yet. Click Customize to add some.</div>'}</div>`};
 function acctOv(inv){const GK=inv?'acc':'facc';const sav=(S.accts||[]).filter(x=>['savings','checking','hsa'].includes(x.k)),tot=portVal()+sumA(sav,accBal),gT=n=>/roth/i.test(n)?'Roth IRA':/401/.test(n)?'401(k)':/\bira\b/i.test(n)?'Traditional IRA':/hsa/i.test(n)?'HSA':'Brokerage';

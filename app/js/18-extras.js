@@ -10,9 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs tiles are bigger and fill the page',
-'Next Draw is now a button next to your latest draw',
-'The days, weight and doses row under the tiles is gone, so Labs is only blood work']};
+'Type anything on Overview: finish the sentence at the top with an event, your weight, a to-do, macros, a dose, a lab result, a balance or a page name',
+'It shows where it will go before you press Enter, and you can undo right after',
+'If a weight or lab result is missing its decimal point, it asks “did you mean” first']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
