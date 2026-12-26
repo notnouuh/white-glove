@@ -10,9 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs: anything out of range now comes first and says by how much, like 0.6 Above Range',
-'Each change says what it moved from, like 350 from 500',
-'The bars cover your range, and a white piece past the end shows how far over or under a result is']};
+'Labs: upload the PDF from your lab, check the numbers it read, then press Add. It is read on this computer and never sent anywhere',
+'Total and Free Testosterone are now the two main tiles and always stay on top',
+'Out-of-range tiles are simpler: red, with High or Low']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;

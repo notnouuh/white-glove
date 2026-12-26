@@ -196,7 +196,7 @@ body.ev .amt .eye{display:none!important}
 .lzl .nxd{box-sizing:border-box;min-height:30px;padding:4px 12px;border:1px solid #2f6bff;border-radius:8px;background:#fff;color:#2f6bff;font-size:13px;line-height:18px;font-weight:500;display:inline-flex;align-items:center}.lzl .nxd:hover{background:#eef3ff;color:#2f6bff}
 /* up to six labs fit in two rows, so the tiles grow to fill the window; seven or more keep the compact size */
 @media(min-width:1101px){.lzg.big .lzt{min-height:clamp(200px,calc((100vh - 214px)/2),320px);padding:22px 24px 20px}.lzg.big .lzn{font-size:15px}.lzg.big .lzv{margin-top:18px}.lzg.big .lzv:not(.lng) b{font-size:clamp(46px,4.7vw,60px)}.lzg.big .lzv small{font-size:14px;margin-left:8px}}
-@media(max-width:1100px){.lzg .lzt,.lzg .lzt.wd{grid-column:span 3}.lzg.odd .lzt:first-child{grid-column:span 6}.lzg.odd .lzt.wd:not(:first-child) .in,.lzg:not(.odd) .lzt.wd .in{gap:2px}}
+@media(max-width:1100px){.lzg .lzt,.lzg .lzt.wd{grid-column:span 3}.lzg .lzt:last-child:nth-child(odd){grid-column:1/-1}.lzg .lzt.wd .in{gap:2px}}
 
 .lwh{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.lwh b{font-size:17px}
 .lstrip{display:grid;grid-template-columns:repeat(7,minmax(116px,1fr));gap:10px;overflow-x:auto;padding:2px}
@@ -244,7 +244,10 @@ main .wrap,main form.fm{background:#fff}
 /* labs */
 .lzg .lzn em{font-weight:600;color:#fff}.lzg .lzn em.od{font-weight:400;font-size:13px;color:var(--mut)}
 .lzg .cl{font-size:13px;line-height:18px;margin-top:8px;color:var(--mut);min-height:18px}.lzg .lbdel{display:inline-flex;align-items:center;gap:4px}.lzg .lbdel b{font-weight:600;color:var(--ink)}.lzg .lbdel svg{color:var(--ink)}.lzg .bad :is(.lbdel,.lbdel b,.lbdel svg){color:#fff}.lzg .add{color:#2f6bff;font-weight:500}
-.lzg .bw{margin-top:auto;padding:16px 0 24px}.lzg .ends{display:flex;gap:10px;height:48px}.lzg .ends span{display:flex;gap:4px}.lzg .ends .in{flex:1}.lzg .in i{flex:1;border-radius:3px;background:#e5e5e5}.lzg .in .on{background:#2f6bff}
-.lzg .ov{flex:1;border-radius:3px;background:#fff}.lzg .in{position:relative}.lzg .in u{position:absolute;left:0;top:calc(100% + 8px);font-size:12px;line-height:16px;text-decoration:none;color:var(--mut)}.lzg .in u+u{left:auto;right:0}.lzg .bad .in u{color:#fff}.lzg .none .lzv b{color:#b9b6af}.lzg .bad .in i{background:rgba(0,0,0,.2)}
-.lzg.big .ends{height:clamp(56px,11vh,90px)}.lzg.big .lzv{margin-top:14px}
-.lzg:not(.big) .lzt{min-height:clamp(196px,calc((100vh - 226px)/3),240px);padding:16px 18px 14px}.lzg:not(.big) .lzv{margin-top:8px}.lzg:not(.big) .cl{margin-top:4px}.lzg:not(.big) .bw{padding-top:10px}.lzg:not(.big) .ends{height:40px}
+.lzg .bw{margin-top:auto;padding:16px 0 24px}.lzg .in{display:flex;gap:4px;height:48px}.lzg .in i{flex:1;border-radius:3px;background:#e5e5e5}.lzg .in .on{background:#2f6bff}
+.lzg .in{position:relative}.lzg .in u{position:absolute;left:0;top:calc(100% + 8px);font-size:12px;line-height:16px;text-decoration:none;color:var(--mut)}.lzg .in u+u{left:auto;right:0}.lzg .bad .in u{color:#fff}.lzg .none .lzv b{color:#b9b6af}.lzg .bad .in i{background:rgba(0,0,0,.12)}.lzg .bad .in .on{background:rgba(0,0,0,.28)}
+.lzg.big .in{height:clamp(56px,11vh,90px)}.lzg.big .lzv{margin-top:14px}
+.lzg:not(.big) .lzt{min-height:clamp(196px,calc((100vh - 226px)/3),240px);padding:16px 18px 14px}.lzg:not(.big) .lzv{margin-top:8px}.lzg:not(.big) .cl{margin-top:4px}.lzg:not(.big) .bw{padding-top:10px}.lzg:not(.big) .in{height:40px}
+.lzg .lzt.fw{grid-column:1/-1}.lzg .hero .lzn{font-size:16px}.lzg .hero .lzv:not(.lng) b{font-size:clamp(56px,6vw,78px)}.lzg .hero .cl{font-size:14px}
+@media(min-width:1101px){.lzg .lzt.hero{min-height:clamp(250px,calc((100vh - 214px)*.55),400px);padding:24px 26px 22px}.lzg.big .lzt:not(.hero){min-height:clamp(190px,calc((100vh - 214px)*.45),300px);padding:18px 20px 16px}.lzg.big .lzt:not(.hero) .lzv:not(.lng) b{font-size:clamp(36px,3.5vw,46px)}.lzg.big .lzt:not(.hero) .lzv{margin-top:10px}.lzg.big .lzt:not(.hero) .lzn{font-size:14px}.lzg.big .lzt:not(.hero) .in{height:clamp(38px,7vh,60px)}.lzg .hero .in{height:clamp(64px,13vh,110px)}}
+.lft{padding:2px 6px 8px;font-size:13px;line-height:18px;color:var(--mut)}.lfg{max-height:54vh;overflow-y:auto}.lfs{padding:0 16px 10px;margin-top:-4px;font-size:12px;line-height:16px;color:var(--mut);overflow-wrap:anywhere}.lfs.q{color:#a35200}
