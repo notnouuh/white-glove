@@ -14,21 +14,31 @@ labDt=(d,y)=>isNaN(new Date(d+'T12:00'))?'Unknown date':new Date(d+'T12:00').toL
 labSer=k=>labArr().filter(x=>x[k]!=null&&x[k]!==''&&!isNaN(x[k])).map(x=>({d:x.date,v:+x[k]})),
 labNum=(v,dec)=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}),
 labArw=up=>`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${up?'M5.5 9.5v-8M2 5l3.5-3.5L9 5':'M5.5 1.5v8M2 6l3.5 3.5L9 6'}"/></svg>`,
-/* one lab: value, change since the previous reading, a row of bars from the low to the high end of the range */
-labCard=(m,wide)=>{const last=labArr().slice(-1)[0],[k,nm,u,dec]=m,ser=labSer(k),L=ser[ser.length-1],P=ser[ser.length-2],[lo,hi]=labR(k),N=wide?31:20,at=`class="card lzt${wide?' wd':''}" data-labone="${k}" role="button" tabindex="0" title="Add a result"`;
- const foot=n=>`<div class="lzb">${Array.from({length:N},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</div><div class="lzr"><span>${lo.toLocaleString('en-US')}</span><span>${hi.toLocaleString('en-US')}</span></div>`;
- if(!L)return `<div ${at}><div class="lzn"><span>${nm}</span></div><div class="lzv"><b>\u2014</b><small>${u}</small></div>${foot(0)}</div>`;
- const st=labSt(k,L.v),bad=st!='in',n=Math.max(1,Math.min(N,Math.round((L.v-lo)/(hi-lo)*N))),ch=P?+(L.v-P.v).toFixed(dec):0,
- tag=[bad?(st=='high'?'High':'Low'):'',last&&L.d!==last.date?labDt(L.d):''].filter(Boolean).join(' \u00b7 ');
- return `<div ${bad?at.replace('lzt','lzt bad'):at}><div class="lzn"><span>${nm}</span>${tag?`<em>${tag}</em>`:''}</div><div class="lzv${(labNum(L.v,dec)+u+(P&&ch?labNum(Math.abs(ch),dec):'')).length>(wide?22:12)?' lng':''}"><b>${labNum(L.v,dec)}</b><small>${u}</small>${P?`<em title="Since ${labDt(P.d)}">${ch?labArw(ch>0)+labNum(Math.abs(ch),dec):'Same'}</em>`:''}</div>${foot(n)}</div>`},
 /* the next draw is an ordinary calendar event (nd:1), so the Overview calendar and its day-before reminder follow it */
 labNext=()=>{const l=labArr().slice(-1)[0];return calArr().filter(e=>e.nd&&e.d&&(!l||e.d>l.date)&&!(l&&e.d<today()&&fdt(e.d)-fdt(l.date)<=14*864e5)).sort((a,b)=>a.d<b.d?-1:1)[0]||null},
 labIn=d=>{const n=Math.round((fdt(d)-fdt(today()))/864e5);return n<0?'Overdue':n==0?'Today':n==1?'Tomorrow':n<14?'In '+n+' Days':n<120?'In '+Math.round(n/7)+' Weeks':'In '+Math.round(n/30.4)+' Months'},
 labLine=last=>{const e=labNext(),old=d=>d&&Math.abs(fdt(d)-fdt(today()))>300*864e5;
  return `<span class="lzl"><button type="button" data-labdraws title="${last?'See your draws':'Add results'}">Latest Draw<b>${last?labDt(last.date,old(last.date)):'None Yet'}</b></button><button type="button" class="nxd" data-ndraw title="${e?'Change next draw':'Set next draw'}">${e?`Next Draw ${labDt(e.d,old(e.d))} \u00b7 ${labIn(e.d)}`:'Set Next Draw'}</button></span>`};
-V.labs=()=>{const A=labArr(),last=A[A.length-1],L=labAll(),n=L.length,wide=n%3==2?2:n%3==1?4:0;/* two wide tiles for each pair, so the last row is always full */
- return hdr('Labs',labLine(last),`<div style="display:flex;gap:8px;align-items:center"><button class="ib hv" data-labranges title="Labs and ranges">${ic('edit',16)}</button><button class="btn acc" data-labadd>Add Results</button></div>`)+
- `<div class="lzg${n%2?' odd':''}${n<7?' big':''}" data-grp="labs">${L.map((m,i)=>labCard(m,i<wide)).join('')}</div>`};
+/* facts about one lab, worked out only from what the app already stores */
+const lbFacts=m=>{const last=labArr().slice(-1)[0],[k,nm,u,d0]=m,dg=v=>Math.min(2,(String(v).split('.')[1]||'').length),ser=labSer(k),L=ser[ser.length-1],P=ser[ser.length-2],[lo,hi]=labR(k),r2=(v,d)=>+v.toFixed(d),dec=Math.max(d0,L?dg(L.v):0,P?dg(P.v):0);
+ if(!L)return{k,nm,u,lo,hi,none:1};const st=labSt(k,L.v),off=st=='high'?L.v-hi:st=='low'?lo-L.v:0,dp=Math.max(dec,dg(lo),dg(hi)),ch=P?r2(L.v-P.v,dec):null;
+ return{k,nm,u,dec,lo,hi,st,bad:st!='in',val:labNum(L.v,dec),off:off?(r2(off,dp)?r2(off,dp).toLocaleString('en-US',{maximumFractionDigits:2}):'Just'):'',offN:off,ch,chT:ch?labNum(Math.abs(ch),dec):'',was:P?labNum(P.v,dec):'',wasD:P?labDt(P.d):'',old:last&&L.d!==last.date?labDt(L.d):'',at:(L.v-lo)/(hi-lo)}},
+/* out of range first; everything else keeps the usual order */
+lbSort=()=>{const F=labAll().map(lbFacts);return[...F.filter(f=>f.bad),...F.filter(f=>!f.bad)]},
+/* n bars cover the range. A result outside it gets one solid piece past the end, at the same scale, eight bars long at most */
+lbBars=(f,n)=>{const over=f.bad?+Math.min(8,Math.max(.8,f.offN/((f.hi-f.lo)/n))).toFixed(2):0,on=f.none?0:f.st=='high'?n:f.st=='low'?0:Math.max(1,Math.min(n,Math.round(f.at*n)));return{over,on}},
+lbCh=f=>f.none||f.ch==null?'':`<span class="lbdel" title="Since ${f.wasD}">${f.ch?labArw(f.ch>0)+`<b>${f.chT}</b> from ${f.was}`:`Same as ${f.wasD}`}</span>`,
+lbTag=f=>f.none?'':f.bad?`<em>${f.off} ${f.st=='high'?'Above':'Below'} Range</em>`:'',
+lbAt=(f,c)=>`class="card lzt ${c}${f.bad?' bad':''}${f.none?' none':''}" data-labone="${f.k}" role="button" tabindex="0" title="Add a result"`,
+/* the line under the number: what changed, or why there is nothing to compare */
+lbSub=f=>f.none?'<span class="add">Add Result</span>':lbCh(f)&&f.bad&&f.old?lbCh(f)+`<span class="lbdel">, ${f.old}</span>`:lbCh(f)||`<span class="lbdel">${f.old?'From '+f.old:'First Result'}</span>`,
+lbN=v=>v.toLocaleString('en-US');
+/* out of range comes first and says by how much; two wide tiles for each pair, so the last row is always full */
+V.labs=()=>{const F=lbSort(),n=F.length,wide=n%3==2?2:n%3==1?4:0;
+ return hdr('Labs',labLine(labArr().slice(-1)[0]),`<div style="display:flex;gap:8px;align-items:center"><button class="ib hv" data-labranges title="Labs and ranges">${ic('edit',16)}</button><button class="btn acc" data-labadd>Add Results</button></div>`)+`<div class="lzg${n%2?' odd':''}${n<7?' big':''}" data-grp="labs">${F.map((f,i)=>{const w=i<wide,N=w?30:20,{over,on}=lbBars(f,N),x='<i class="ov"></i>';
+ return `<div ${lbAt(f,w?'wd':'')}><div class="lzn"><span>${f.nm}</span>${lbTag(f)||(f.old&&f.ch!=null?`<em class="od">${f.old}</em>`:'')}</div>
+ <div class="lzv${!f.none&&(f.val+f.u).length>(w?22:14)?' lng':''}">${f.none?`<b>\u2014</b><small>${f.u}</small>`:`<b>${f.val}</b><small>${f.u}</small>`}</div><div class="cl">${lbSub(f)}</div>
+ <div class="bw"><div class="ends">${f.st=='low'?`<span class="xo" style="flex:${over}">${x}</span>`:''}<span class="in" style="flex:${N}">${Array.from({length:N},(_,j)=>`<i${j<on?' class="on"':''}></i>`).join('')}<u>${lbN(f.lo)}</u><u>${lbN(f.hi)}</u></span>${f.st=='high'?`<span class="xo" style="flex:${over}">${x}</span>`:''}</div></div></div>`}).join('')}</div>`};
 function labDrawsModal(){const A=labArr().slice().reverse();if(!A.length){labModal();return}
  const R=sheet('ldmod',`<form class="hsh hx"><div class="hb"><span style="width:50px"></span><b>Draws</b><button class="sv" type="button" data-done>Done</button></div><div class="hg" style="max-height:52vh;overflow-y:auto">${A.map(x=>{const n=labAll().filter(m=>x[m[0]]!=null&&x[m[0]]!=='').length;return `<div class="hr hrb" role="button" tabindex="0" data-ld="${esc(x.id)}"><label>${labDt(x.date,1)}</label><span class="rvv">${n} Result${n==1?'':'s'}</span>${HCHV}</div>`}).join('')}</div></form>`);if(!R)return;
  R.f.querySelector('[data-done]').onclick=()=>R.close();R.f.querySelectorAll('[data-ld]').forEach(b=>{b.addEventListener('click',()=>{R.close();labModal(b.dataset.ld)});b.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();b.click()}})})}
