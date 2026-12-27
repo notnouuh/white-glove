@@ -194,9 +194,8 @@ body.ev .amt .eye{display:none!important}
 .lzt .lzv.lng b{font-size:34px}
 .lzt.bad{background:#d92b21;border-color:#d92b21}.lzt.bad *{color:#fff}
 .lzl .nxd{box-sizing:border-box;min-height:30px;padding:4px 12px;border:1px solid #2f6bff;border-radius:8px;background:#fff;color:#2f6bff;font-size:13px;line-height:18px;font-weight:500;display:inline-flex;align-items:center}.lzl .nxd:hover{background:#eef3ff;color:#2f6bff}
-/* up to six labs fit in two rows, so the tiles grow to fill the window; seven or more keep the compact size */
+/* up to five labs fit in two rows, so the tiles grow to fill the window; six or more keep the compact size */
 @media(min-width:1101px){.lzg.big .lzt{min-height:clamp(200px,calc((100vh - 214px)/2),320px);padding:22px 24px 20px}.lzg.big .lzn{font-size:15px}.lzg.big .lzv{margin-top:18px}.lzg.big .lzv:not(.lng) b{font-size:clamp(46px,4.7vw,60px)}.lzg.big .lzv small{font-size:14px;margin-left:8px}}
-@media(max-width:1100px){.lzg .lzt,.lzg .lzt.wd{grid-column:span 3}.lzg .lzt:last-child:nth-child(odd){grid-column:1/-1}.lzg .lzt.wd .in{gap:2px}}
 
 .lwh{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.lwh b{font-size:17px}
 .lstrip{display:grid;grid-template-columns:repeat(7,minmax(116px,1fr));gap:10px;overflow-x:auto;padding:2px}
@@ -249,6 +248,7 @@ main .wrap,main form.fm{background:#fff}
 .lzg.big .in{height:clamp(56px,11vh,90px)}.lzg.big .lzv{margin-top:14px}
 .lzg:not(.big) .lzt{min-height:clamp(196px,calc((100vh - 226px)/3),240px);padding:16px 18px 14px}.lzg:not(.big) .lzv{margin-top:8px}.lzg:not(.big) .cl{margin-top:4px}.lzg:not(.big) .bw{padding-top:10px}.lzg:not(.big) .in{height:40px}
 .lzg .lzt.fw{grid-column:1/-1}
+@media(max-width:1100px){.lzg .in{gap:2px}.lzg .lzt:not(.wd):not(.fw){padding-left:14px;padding-right:14px}.lzg .lzt:not(.wd):not(.fw) .lzv{flex-wrap:wrap}.lzg .lzt:not(.wd):not(.fw) .lzv small{margin-left:0}.lzg .lzt:not(.wd):not(.fw) .lzv b{margin-right:6px}}
 /* Total and Free lead by width; every tile keeps the same height and number size */
 /* the lab picker */
 .hsh.lp1{width:min(700px,calc(100vw - 48px));max-width:none;max-height:calc(100vh - 60px);padding:30px 32px 22px;gap:22px;overflow:hidden}

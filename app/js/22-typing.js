@@ -265,8 +265,8 @@ function snSave(o){if(!o||SNGO||lfLocked())return;if(o.k=='undo'){snUndo();retur
  if(o.cf)confirmSheet(o.cf[0],o.cf[1],o.cf[2],go2);else go2()}
 const snPut=t=>{SNT=t;SND=null;const q=snQ('#snq');if(!q)return;q.value=t;q.focus();q.setSelectionRange(t.length,t.length);snRead()};
 document.addEventListener('click',e=>{if(!e.target.closest||!snQ('#sn'))return;const a=e.target.closest('[data-snx]');if(a){snPut(a.dataset.snx);return}if(e.target.closest('.aq .snl')&&!e.target.closest('button'))snQ('#snq').focus()});
-/* the right arrow takes the suggestion. Ctrl+K reaches the line from any page */
-document.addEventListener('keydown',e=>{if(e.target.id=='snq'&&(e.key=='ArrowRight'||e.key=='Tab'&&!e.shiftKey)&&!SNT&&e.key!='Tab'){e.preventDefault();snPut(snTip())}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'&&!lfLocked()&&!snQ('.ovl,.mdl,#amod,#hmod,#rmod,#dmodl')){e.preventDefault();if(tab!='overview')go('overview');const m=snQ('#main');if(m)m.scrollTop=0;const q=snQ('#snq');if(q)q.focus()}},true);
+/* the right arrow takes the suggestion. Home or Ctrl+K reaches the line from any page; inside a box, Home still moves the cursor */
+document.addEventListener('keydown',e=>{if(e.target.id=='snq'&&(e.key=='ArrowRight'||e.key=='Tab'&&!e.shiftKey)&&!SNT&&e.key!='Tab'){e.preventDefault();snPut(snTip())}if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'||e.key=='Home'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&!(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')))&&!lfLocked()&&!snQ('.ovl,.mdl,#amod,#hmod,#rmod,#dmodl')){e.preventDefault();if(tab!='overview')go('overview');const m=snQ('#main');if(m)m.scrollTop=0;const q=snQ('#snq');if(q)q.focus()}},true);
 /* the date box in Add Holding */
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('form[data-f=hold]');if(f&&!f._pk&&e.target.closest('[data-pk]')){f._pk=1;pkWire(f)}},true);
 addEventListener('resize',()=>snFit());
