@@ -250,7 +250,21 @@ main .wrap,main form.fm{background:#fff}
 .lzg:not(.big) .lzt{min-height:clamp(196px,calc((100vh - 226px)/3),240px);padding:16px 18px 14px}.lzg:not(.big) .lzv{margin-top:8px}.lzg:not(.big) .cl{margin-top:4px}.lzg:not(.big) .bw{padding-top:10px}.lzg:not(.big) .in{height:40px}
 .lzg .lzt.fw{grid-column:1/-1}
 /* Total and Free lead by width; every tile keeps the same height and number size */
-.lft{padding:2px 6px 8px;font-size:13px;line-height:18px;color:var(--mut)}.lfg{max-height:54vh;overflow-y:auto}.lfs{padding:0 16px 10px;margin-top:-4px;font-size:12px;line-height:16px;color:var(--mut);overflow-wrap:anywhere}.lfs.q{color:#a35200}
+/* the lab picker */
+.hsh.lp1{width:min(700px,calc(100vw - 48px));max-width:none;max-height:calc(100vh - 60px);padding:30px 32px 22px;gap:22px;overflow:hidden}
+.lp1.one{width:440px}
+.lp1 h3{margin:0;font:400 28px/34px var(--serif);letter-spacing:-.01em}
+.lp1 .ps{flex:0 1 auto!important;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:18px}.lp1 .ps>div{display:flex;flex-wrap:wrap;gap:8px}
+.lp1 .pl1{all:unset;box-sizing:border-box;cursor:pointer;font-size:14px;line-height:20px;font-weight:500;padding:6px 13px;border-radius:999px;background:#f3f3f1;color:#4a4a48;transition:background .14s,color .14s}.lp1 .pl1:hover{background:#e9e9e6}
+.lp1 .pl1.on{background:#2f6bff;color:#fff}.lp1 .pl1.on:not([disabled]):hover{background:#2257e0}.lp1 .pl1[disabled]{cursor:default}
+.lp1 .mo{background:none;color:#1d4fd0}
+.lp1 .pb{display:flex;align-items:center;gap:20px}.lp1 .pb>span{flex:1}.lp1 .q1,.lp1 .bk{all:unset;cursor:pointer;font-size:14px;line-height:20px;color:#5f5f5b;border-radius:4px}.lp1 .q1:hover{color:#1f1f1f}.lp1 .bk{display:flex;margin-left:-5px}
+.lp1 .pb .btn{font-size:14px;padding:9px 24px;border-radius:10px}
+.lp1 .an{display:flex;gap:12px}.lp1 .an button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;padding:20px 0 18px;border-radius:14px;border:1px solid #dcdbd7}.lp1 .an button:hover{border-color:#2f6bff;background:#eef3ff}
+.lp1 .an b{font:400 40px/44px var(--serif)}.lp1 .an small,.lp1 .ty small{display:block;font-size:13px;color:var(--mut)}
+.lp1 .ty{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid #2f6bff;padding-bottom:6px}.lp1 .ty input{all:unset;flex:1;min-width:0;font:400 40px/46px var(--serif)}
+.lp1 p{margin:-10px 0 0;font-size:13px;line-height:18px;color:var(--mut)}.lp1 .dt{background:#f6f6f5;border-radius:12px}
+.lp1 button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
 /* the typing line: greeting and question in one typeface */
 .aq{margin:0 0 14px;z-index:30}.aq1{display:flex;align-items:center;gap:18px;height:40px}.aq1 h1{margin:0;flex:1;min-width:0;font:400 30px/40px var(--serif);letter-spacing:-.01em;word-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aq1 .btn{padding:5px 11px;line-height:1.2}
 .aq .snl{height:44px;gap:0}.aqq{flex:none;white-space:nowrap;color:var(--ink);margin-right:.32em;cursor:text}.aqq.away{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
