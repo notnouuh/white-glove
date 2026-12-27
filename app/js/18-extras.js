@@ -10,8 +10,11 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs: the tiles are back to their earlier, even sizes, with Total and Free Testosterone on top',
-'Labs can read your results from a PDF. Check the numbers, then press Add']};
+'Overview: type almost anything the app can do next to \u201cWhat can I do for you?\u201d. Small things save right there. Bigger ones take you to the page and open the pop-up filled in',
+'Ask it things too, like \u201cwhen is my next dose?\u201d or \u201cwhat\u2019s on friday\u201d. Type ? for ideas, or undo to take back the last thing',
+'Credit cards: add one on Finances and what you owe counts against your net worth',
+'It asks first before logging a dose early, moving money or deleting anything',
+'Add Holding now has a date']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;
