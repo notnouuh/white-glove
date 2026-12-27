@@ -12,6 +12,8 @@ lfClean=s=>String(s).replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u2264/g,'<='
 LFV='([<>]=?)?\\s?((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)\\s?[(\\[]?(hh|ll|high|low|h|l|a|n|abn|abnormal|normal|crit)?[)\\]]?[\\^*\\u2020]*',
 LFR='(?:(\\d[\\d,]*(?:\\.\\d+)?)\\s?(?:-|to)\\s?(\\d[\\d,]*(?:\\.\\d+)?)|(<|>)\\s?(?:=|or\\s?=)?\\s?(\\d[\\d,]*(?:\\.\\d+)?))',LFX='(?:x ?10\\S*\\/\\S+|10\\S*\\/\\S+|[a-z\\u00b5\\u03bc]+\\/[a-z\\d.\\u00b5\\u03bc]+(?:\\/[a-z\\d.]+)?|%|ratio|index|fl|pg)';
 /* the blood tests most reports hold: the name shown, then every way a report may print it. The whole printed name has to match */
+const LAB_MANUFACTURERS = ['labcorp', 'quest', 'quest diagnostics', 'questlab', 'quest health', 'quest diagnostics health', 'sonora', 'mayo clinic'];
+
 const LFC=[
 ['SHBG','shbg|sex horm(?:one)? bind(?:ing)? glob(?:ulin)?(?: shbg)?'],['LH','lh|luteinizing hormone(?: lh)?'],['FSH','fsh|follicle stimulating hormone(?: fsh)?'],['Prolactin','prolactin'],['PSA','psa(?: total)?|prostate specific (?:ag|antigen)(?: psa)?'],['TSH','tsh(?: w reflex.*| 3rd generation)?|thyroid stimulating hormone(?: tsh)?'],['Free T4','(?:thyroxine )?t4 free|free t4|thyroxine free'],['Free T3','(?:triiodothyronine )?t3 free|free t3|triiodothyronine free'],['Total T4','(?:thyroxine )?t4(?: total)?|thyroxine'],['Total T3','(?:triiodothyronine )?t3(?: total)?|triiodothyronine'],['Cortisol','cortisol(?: total| am)?'],['DHEA-S','dhea s(?:ulfate|o4)?|dehydroepiandrosterone sulfate'],['IGF-1','igf (?:1|i)|insulin like growth factor (?:1|i)|igf 1 insulin like growth factor'],['Progesterone','progesterone'],['DHT','dht|dihydrotestosterone(?: dht)?'],['Insulin','insulin(?: fasting)?'],
 ['WBC','wbc|white blood cell(?:s)?(?: count)?(?: wbc)?'],['RBC','rbc|red blood cell(?:s)?(?: count)?(?: rbc)?'],['MCV','mcv|mean corpuscular volume(?: mcv)?'],['MCH','mch|mean corpuscular (?:hemoglobin|hgb)(?: mch)?'],['MCHC','mchc|mean corpuscular (?:hemoglobin|hgb) conc(?:entration)?(?: mchc)?'],['RDW','rdw(?: cv)?|red cell distribution width(?: rdw)?'],['Platelets','platelets?(?: count)?|plt'],['MPV','mpv|mean platelet volume(?: mpv)?'],['Neutrophils','neutrophils?(?: %)?|neut %'],['Lymphocytes','lymph(?:ocyte)?s?(?: %)?'],['Monocytes','mono(?:cyte)?s?(?: %)?'],['Eosinophils','eos(?:inophils?)?(?: %)?'],['Basophils','baso(?:phil)?s?(?: %)?'],['Absolute Neutrophils','neutrophils absolute|absolute neutrophils?(?: count)?|abs neutrophils'],['Absolute Lymphocytes','lymph(?:ocyte)?s absolute|absolute lymph(?:ocyte)?s?'],['Absolute Monocytes','monocytes absolute|absolute mono(?:cyte)?s?'],['Absolute Eosinophils','eos(?:inophils?)? absolute|absolute eos(?:inophils?)?'],['Absolute Basophils','baso(?:phil)?s? absolute|absolute baso(?:phil)?s?'],
@@ -25,8 +27,31 @@ function lfCat(n){const f=lfSq(n),z=[f,f.replace(/,?\s(?:nih|cal|calc|calculated
 /* a few names are shared by different tests, and the unit tells them apart */
 const LFUN={'LDL Cholesterol':'mg/dl|mmol/l','HDL Cholesterol':'mg/dl|mmol/l','Non-HDL Cholesterol':'mg/dl|mmol/l','VLDL Cholesterol':'mg/dl|mmol/l','Total Cholesterol':'mg/dl|mmol/l',Triglycerides:'mg/dl|mmol/l',Glucose:'mg/dl|mmol/l',Creatinine:'mg/dl|umol/l',Calcium:'mg/dl|mmol/l','Total T3':'ng/dl|nmol/l|ng/ml','Free T3':'pg/ml|pmol/l|pg/dl','Total T4':'ug/dl|nmol/l','Free T4':'ng/dl|pmol/l',Albumin:'g/dl|g/l','Total Protein':'g/dl|g/l',Iron:'ug/dl|umol/l'},LFDF=/^(?:Neutrophils|Lymphocytes|Monocytes|Eosinophils|Basophils)$/;
 /* which lab a name belongs to. Extra words must be known ones, so "Hematocrit over" or "PSA, Free" never match */
-function labFileName(name){const n=lfClean(name).toLowerCase().replace(/ 0\d$/,'').replace(/^[^a-z0-9]+/,'').replace(/[:.\s]+$/,'');if(!n||n.length>60)return null;const left=(s,ok)=>s.replace(/[(),;:*\-]+/g,' ').split(/\s+/).filter(Boolean).every(w=>new RegExp('^(?:'+ok+')$').test(w));
- for(const q of labAll()){const d=LFN[q[0]];if(d){if(d[0].test(n)&&!d[2].test(n)&&(!d[3]||d[3].test(n))&&left(n.replace(d[0],' '),LFQ+'|'+d[1]))return q}else{const nm=lfPlain(q[1]).toLowerCase();if(nm&&n.startsWith(nm)&&!/[a-z0-9]/.test(n[nm.length]||' ')&&left(n.slice(nm.length),LFQ))return q}}return lfCat(n)}
+function labFileName(name){
+  let n=lfClean(name).toLowerCase().replace(/ 0\d$/,'').replace(/^[^a-z0-9]+/,'').replace(/[:.\s]+$/,'');
+  if(!n||n.length>60)return null;
+
+  /* Strip manufacturer prefixes and leading punctuation to improve matching for reports like "LabCorp-Hematocrit" */
+  for(const m of LAB_MANUFACTURERS){
+    if(n.startsWith(m)){
+      n = n.slice(m.length).trim();
+      break;
+    }
+  }
+  n = n.replace(/^[^a-z0-9]+/, '');
+
+  const left=(s,ok)=>s.replace(/[(),;:*\-]+/g,' ').split(/\s+/).filter(Boolean).every(w=>new RegExp('^(?:'+ok+')$').test(w));
+  for(const q of labAll()){
+    const d=LFN[q[0]];
+    if(d){
+      if(d[0].test(n)&&!d[2].test(n)&&(!d[3]||d[3].test(n))&&left(n.replace(d[0],' '),LFQ+'|'+d[1]))return q
+    }else{
+      const nm=lfPlain(q[1]).toLowerCase();
+      if(nm&&n.startsWith(nm)&&!/[a-z0-9]/.test(n[nm.length]||' ')&&left(n.slice(nm.length),LFQ))return q
+    }
+  }
+  return lfCat(n)
+}
 /* rows: arrays of {x,e,t} cells, left to right. Returns {date, dsrc, rows:[{k,v,src,why}]} */
 function labFileParse(rows){rows=rows.map(r=>typeof r=='string'?[{x:0,e:1,t:r}]:r.slice(0,40)).map(r=>r.map(c=>({x:c.x,e:c.e,t:lfClean(c.t)})).filter(c=>c.t)).filter(r=>r.length);const got={},MO='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');let m,H=null;
  const mk=(y,mo,d)=>{y=+y;if(y<100)y+=2000;const x=new Date(y,mo-1,+d);return x.getMonth()==mo-1&&y>1990&&dstr(x)<=today()?dstr(x):null},
