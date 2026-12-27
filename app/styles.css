@@ -248,6 +248,6 @@ main .wrap,main form.fm{background:#fff}
 .lzg .in{position:relative}.lzg .in u{position:absolute;left:0;top:calc(100% + 8px);font-size:12px;line-height:16px;text-decoration:none;color:var(--mut)}.lzg .in u+u{left:auto;right:0}.lzg .bad .in u{color:#fff}.lzg .none .lzv b{color:#b9b6af}.lzg .bad .in i{background:rgba(0,0,0,.12)}.lzg .bad .in .on{background:rgba(0,0,0,.28)}
 .lzg.big .in{height:clamp(56px,11vh,90px)}.lzg.big .lzv{margin-top:14px}
 .lzg:not(.big) .lzt{min-height:clamp(196px,calc((100vh - 226px)/3),240px);padding:16px 18px 14px}.lzg:not(.big) .lzv{margin-top:8px}.lzg:not(.big) .cl{margin-top:4px}.lzg:not(.big) .bw{padding-top:10px}.lzg:not(.big) .in{height:40px}
-.lzg .lzt.fw{grid-column:1/-1}.lzg .hero .lzn{font-size:16px}.lzg .hero .lzv:not(.lng) b{font-size:clamp(56px,6vw,78px)}.lzg .hero .cl{font-size:14px}
-@media(min-width:1101px){.lzg .lzt.hero{min-height:clamp(250px,calc((100vh - 214px)*.55),400px);padding:24px 26px 22px}.lzg.big .lzt:not(.hero){min-height:clamp(190px,calc((100vh - 214px)*.45),300px);padding:18px 20px 16px}.lzg.big .lzt:not(.hero) .lzv:not(.lng) b{font-size:clamp(36px,3.5vw,46px)}.lzg.big .lzt:not(.hero) .lzv{margin-top:10px}.lzg.big .lzt:not(.hero) .lzn{font-size:14px}.lzg.big .lzt:not(.hero) .in{height:clamp(38px,7vh,60px)}.lzg .hero .in{height:clamp(64px,13vh,110px)}}
+.lzg .lzt.fw{grid-column:1/-1}
+/* Total and Free lead by width; every tile keeps the same height and number size */
 .lft{padding:2px 6px 8px;font-size:13px;line-height:18px;color:var(--mut)}.lfg{max-height:54vh;overflow-y:auto}.lfs{padding:0 16px 10px;margin-top:-4px;font-size:12px;line-height:16px;color:var(--mut);overflow-wrap:anywhere}.lfs.q{color:#a35200}

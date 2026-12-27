@@ -10,9 +10,8 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
 const PATCH={title:'Patch notes',items:[
-'Labs: upload the PDF from your lab, check the numbers it read, then press Add. It is read on this computer and never sent anywhere',
-'Total and Free Testosterone are now the two main tiles and always stay on top',
-'Out-of-range tiles are simpler: red, with High or Low']};
+'Labs: the tiles are back to their earlier, even sizes, with Total and Free Testosterone on top',
+'Labs can read your results from a PDF. Check the numbers, then press Add']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;

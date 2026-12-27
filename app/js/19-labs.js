@@ -32,7 +32,7 @@ lbN=v=>v.toLocaleString('en-US');
 /* Total T and Free T lead and never move; the rest sit three to a row, and the last row is always full */
 V.labs=()=>{const F=labAll().map(lbFacts),n=F.length,m=n-2,wd=i=>i<2||(m%3==2&&i>=n-2)||(m%3==1&&m>3&&i>=n-4)||m==1&&i==2;
  return hdr('Labs',labLine(labArr().slice(-1)[0]),`<div style="display:flex;gap:8px;align-items:center"><button class="ib hv" data-labranges title="Labs and ranges">${ic('edit',16)}</button><button class="btn ghost" data-labfile title="Read results from your lab\u2019s PDF">Upload File</button><button class="btn acc" data-labadd>Add Results</button></div>`)+`<div class="lzg${n<7?' big':''}" data-grp="labs">${F.map((f,i)=>{const w=wd(i),N=w?30:20,on=f.none?0:f.st=='high'?N:f.st=='low'?0:Math.max(1,Math.min(N,Math.round(f.at*N)));
- return `<div ${lbAt(f,(i<2?'wd hero':w?m==1?'fw':'wd':''))}><div class="lzn"><span>${f.nm}</span>${lbTag(f)||(f.old&&f.ch!=null?`<em class="od">${f.old}</em>`:'')}</div>
+ return `<div ${lbAt(f,(i<2?'wd':w?m==1?'fw':'wd':''))}><div class="lzn"><span>${f.nm}</span>${lbTag(f)||(f.old&&f.ch!=null?`<em class="od">${f.old}</em>`:'')}</div>
  <div class="lzv${!f.none&&(f.val+f.u).length>(i<2?16:w?22:14)?' lng':''}">${f.none?`<b>\u2014</b><small>${f.u}</small>`:`<b>${f.val}</b><small>${f.u}</small>`}</div><div class="cl">${lbSub(f)}</div>
  <div class="bw"><div class="in">${Array.from({length:N},(_,j)=>`<i${j<on?' class="on"':''}></i>`).join('')}<u>${lbN(f.lo)}</u><u>${lbN(f.hi)}</u></div></div></div>`}).join('')}</div>`};
 function labDrawsModal(){const A=labArr().slice().reverse();if(!A.length){labModal();return}
