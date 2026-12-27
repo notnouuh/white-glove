@@ -1,15 +1,15 @@
 'use strict';
 /* ---------- Lab results from a file (ENHANCED) ---------- */
 /* Supports LabCorp naming conventions and generic field detection for better auto-mapping */
-const LFQ='serum|plasma|blood|whole|direct|ms|lc|lcms|lc\\/ms|sensitive|ultra|high|sensitivity|adult|males?|men|immunoassay|ia|eclia|dialysis|equilibrium|by|quantitative|s|p|b',
-LFN={tt:[/testosterone|testost\.?/,'total',/free|bioavail|weakly|ratio|%|percent|dihydro/],ft:[/testosterone|testost\.?/,'free|calculated|calc',/bioavail|weakly|ratio|%|percent|total|\+|&/,/\bfree\b/],e2:[/^(?:serum |total )?(?:o?estradiol|e2)\b/,'total|e2|17-?beta',/free|ratio|%/],hgb:[/^(?:h(?:a?)emoglobin|hgb)\b/,'hgb|hb',/a1c|glyc|mean|corpusc|electro|fract|variant/],hct:[/^(?:h(?:a?)ematocrit|hct)\b/,'hct',/mean/],pro:[/^(?:serum |total )?(?:progesterone|progestrone)\b/,'total|e2|17-?beta',/free|ratio|%/],dht:[/^(?:serum |total )?(?:dihydrotestosterone|dht)\b/,'total|e2|17-?beta',/free|ratio|%/]},
-lfU=u=>String(u||'').toLowerCase().replace(/\s/g,'').replace(/[\u03bc\u00b5]/g,'u'),
-lfUq=u=>{const x=lfU(u).replace(/^mcg/,'ug').replace(/m2$/,'');return/^(?:k|thousands?|x?10e3)\/(?:ul|mm3)$/.test(x)?'k/ul':/^(?:m|millions?|x?10e6)\/(?:ul|mm3)$/.test(x)?'m/ul':({'uiu/ml':'miu/l','mu/l':'miu/l','iu/l':'u/l','ug/l':'ng/ml','ng/l':'pg/ml','miu/ml':'iu/l*'})[x]||x},
-lfPlain=h=>{const d=document.createElement('textarea');d.innerHTML=h;return d.value},
-lfClean=s=>String(s).replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u2264/g,'<=').replace(/\u2265/g,'>=').replace(/\u00a0/g,' ').trim(),
-LFV='([<>]=?)?\\s?((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)\\s?[(\\[]?(hh|ll|high|low|h|l|a|n|abn|abnormal|normal|crit)?[)\\]]?[\\^*\\u2020]*',
-LFR='(?:(\\d[\\d,]*(?:\\.\\d+)?)\\s?(?:-|to)\\s?(\\d[\\d,]*(?:\\.\\d+)?)|(<|>)\\s?(?:=|or\\s?=)?\\s?(\\d[\\d,]*(?:\\.\\d+)?)')
-,LFX='(?:x ?10\\S*\\/\\S+|10\\S*\\/\\S+|[a-z\\u00b5\\u03bc]+\\/[a-z\\d.\\u00b5\\u03bc]+(?:\\/[a-z\\d.]+)?|%|ratio|index|fl|pg)';
+const LFQ='serum|plasma|blood|whole|direct|ms|lc|lcms|lc\/ms|sensitive|ultra|high|sensitivity|adult|males?|men|immunoassay|ia|eclia|dialysis|equilibrium|by|quantitative|s|p|b',
+LFN={tt:[/testosterone|testost\.?/,'total',/free|bioavail|weakly|ratio|%|percent|dihydro/],ft:[/testosterone|testost\.?/,'free|calculated|calc',/bioavail|weakly|ratio|%|percent|total|\+|&/,/\bfree\b/],e2:[/^(?:serum |total )?(?:o?estradiol|e2)\b/,'total|e2|17-?beta',/free|ratio|%/],hgb:[/^(?:h(?:a?)emoglobin|hgb)\b/,'hgb|hb',/a1c|glyc|mean|corpusc|electro|fract|variant/],hct:[/^(?:h(?:a?)ematocrit/i,'hct|hematocrit'
+LFU=u=>String(u||'').toLowerCase().replace(/\s/g,'').replace(/[\u03bc\u00b5]/g,'u'),
+LFUq=u=>{const x=lfU(u).replace(/^mcg/,'ug').replace(/m2$/,'');return/^(?:k|thousands?|x?10e3)\/(?:ul|mm3)$/.test(x)?'k/ul':/^(?:m|millions?|x?10e6)\/(?:ul|mm3)$/.test(x)?'m/ul':({'uiu/ml':'miu/l','mu/l':'miu/l','iu/l':'u/l','ug/l':'ng/ml','ng/l':'pg/ml','miu/ml':'iu/l*'}[x]||x)},
+LFPlain=h=>{const d=document.createElement('textarea');d.innerHTML=h;return d.value},
+LFClean=s=>String(s).replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u2264/g,'<=').replace(/\u2265/g,'>=').replace(/\u00a0/g,' ').trim(),
+LFV='([<>]=?)?\s?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s?\[(hh|ll|high|low|h|l|a|n|abn|abnormal|normal|crit)?\[?\)\]^*|\*\u2020]*',
+LFR='(?:(\d[\d,]*(?:\.\d+)?)\s?(?:-|to)\s?(\d[\d,]*(?:\.\d+)?)|(<|>)\s?(?:=|or\s=?)?\s?(\d[\d,]*(?:\.\d+)?)'),
+LFX='(?:x ?10\S*\/\S+|10\S*\/\S+|[a-z\u00b5\u03bc]+\/[a-z\d.\u00b5\u03bc]+(?:(?:\/[a-z\d.]+)?|%|ratio|index|fl|pg)';
 /* Blood tests with names and patterns */
 const LABB=[['tt','Total Testosterone','ng/dL',0,'Total T'],['ft','Free Testosterone','pg/mL',1,'Free T'],['e2','Estradiol','pg/mL',0,'Estradiol'],['hgb','Hemoglobin','g/dL',1,'Hemoglobin'],['hct','Hematocrit','% ',1,'Hematocrit'],['pro','Progesterone','ng/mL',0,'Progesterone'],['dht','Dihydrotestosterone','ng/mL',0,'DHT']];
 /* Known lab tests with various naming patterns */
@@ -48,19 +48,18 @@ const LFC=[
 ['Vitamin B12','vitamin b12'],
 ['Ferritin','ferritin'],
 ['Iron','iron total|serum iron'],
-['CRP','hs crp c reactive protein']
-];
+['CRP','hs crp c reactive protein']];
 const LFCR=LFC.map(c=>new RegExp('^(?:'+c[1]+')$')),
 LFG=[16,34,54,63],
 /* Enhanced unit conversion mapping */
 LFUN={'LDL Cholesterol':'mg/dl|mmol/l','HDL Cholesterol':'mg/dl|mmol/l','Total Cholesterol':'mg/dl|mmol/l',Triglycerides:'mg/dl|mmol/l',Glucose:'mg/dl|mmol/l',Creatinine:'mg/dl|umol/l','Total T3':'ng/dl|nmol/l','Free T3':'pg/ml|pmol/l','Total T4':'ug/dl|nmol/l','Free T4':'ng/dl|pmol/l'};
 /* Which lab a name belongs to - Enhanced with LabCorp patterns */
-function labFileName(name){const n=lfClean(name).toLowerCase().replace(/ 0\d$/,'').replace(/^[^a-z0-9]+/,'').replace(/[:.\s]+$/,'');if(!n||n.length>60)return null;
+function labFileName(name){const n=LFClean(name).toLowerCase().replace(/ 0\d$/,'').replace(/^[^a-z0-9]+/,'').replace(/[:.\s]+$/,'');if(!n||n.length>60)return null;
  /* Check if it looks like a test result with a number */
- const res=/^.*\\d.*$/.test(n);
- for(const q of labAll()){const d=LFN[q[0]];if(d){if(d[0].test(n)&&!d[2].test(n)&&(!d[3]||d[3].test(n))&&left(n.replace(d[0],' '),LFQ+'|'+d[1]))return q}else{const nm=lfPlain(q[1]).toLowerCase();if(nm&&n.startsWith(nm)&&!/[a-z0-9]/.test(n[nm.length]||' '))return q}}
+ const res=/^. *[0-9] *$/.test(n);
+ for(const q of labAll()){const d=LFN[q[0]];if(d){if(d[0].test(n)&&!d[2].test(n)&&(!d[3]||d[3].test(n))&&left(n.replace(d[0],' '),LFQ+'|'+d[1]))return q}else{const nm=LFPlain(q[1]).toLowerCase();if(nm&&n.startsWith(nm)&&!/[a-z0-9]/.test(n[nm.length]||' '))return q}}
  /* Try generic pattern matching for LabCorp */
- if(res){const f=lfSq(name);for(const y of [f,f.replace(/,?\s(?:nih|cal|calc|calculated)\b/g,'').split(' ').filter(w=>!new RegExp('^(?:'+LFQ+')$').test(w)||/^[bp]$/.test(w) || w=='s' && labAll().some(m => LFCR.some(r=>r.test(y))))]{const i=y&&LFCR.findIndex(r=>r.test(y));if(i>=0)return lfNew(LFC[i][0],i)}}
+ if(res){const f=LFsq(name);for(const y of [f,f.replace(/,?\s(?:nih|cal|calc|calculated)\b/g,'').split(' ').filter(w=>!new RegExp('^(?:'+LFQ+')$').test(w)||/^[bp]$/.test(w) || w=='s' && labAll().some(m => LFCR.some(r=>r.test(y))))]{const i=y&&LFCR.findIndex(r=>r.test(y));if(i>=0)return LFNew(LFC[i][0],i)}}
  return null;
 }
 /* Enhanced header row detection for LabCorp reports */
@@ -77,7 +76,7 @@ function words(r){return r.every(c=>!/^[<>]?\d/.test(c.t)&&!(/\b(?:reported|rece
 
 /* Main parsing function with enhanced LabCorp reasoning */
 function labFileParse(rows){
-  rows=rows.map(r=>typeof r=='string'?[{x:0,e:1,t:r}]:r.slice(0,50)).map(r=>r.map(c=>({x:c.x,e:c.e,t:lfClean(c.t)})).filter(c=>c.t)).filter(r=>r.length);
+  rows=rows.map(r=>typeof r=='string'?[{x:0,e:1,t:r}]:r.slice(0,50)).map(r=>r.map(c=>({x:c.x,e:c.e,t:LFClean(c.t)})).filter(c=>c.t)).filter(r=>r.length);
   const got={},MO='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
   let m,H=null;
   
@@ -108,7 +107,7 @@ function labFileParse(rows){
       
       /* Skip history pages or old results */
       if(txt.length<70&&(/^history\b/i.test(txt)||(/\bcollected on|drawn on/\.test(txt))&&date&&date<=new Date(txt.replace(/\D/g,'')))){old=true;return}
-      if(/(?:current|new|latest|today)?s? (?:results?|labs?|draw)/i.test(txt)&&!/\d\.\d/.test(txt))old=false}
+      if(/(?:current|new|latest|today)?s? (?:results?|labs?|draw)/i.test(txt)&&!/\d\.\d/.test(txt)){old=false}
       
       /* Split into name and result portion */
       let nm,rest,cells=null;
@@ -117,21 +116,21 @@ function labFileParse(rows){
       /* Try to match against known labs */
       let q=labFileName(nm);
       if(!q){const c=[];for(const z of txt.matchAll(/\s(?=[<>]?=?\s?\d)(?!\d+-[a-z])/gi))c.unshift(txt.slice(0,z.index),txt.slice(z.index+1));if(c.length>16)c.splice(0,c.length-16);
-        for(const z of labAll().slice(LABB.length)){const s=lfPlain(z[1]);if(/\d/.test(s)&&txt.toLowerCase().startsWith(s.toLowerCase()))c.unshift(txt.slice(0,s.length)+z[1],txt.slice(z[1].length+2))}
+        for(const z of labAll().slice(LABB.length)){const s=LFPlain(z[1]);if(/\d/.test(s)&&txt.toLowerCase().startsWith(s.toLowerCase()))c.unshift(txt.slice(0,s.length)+z[1],txt.slice(z[1].length+2))}
         for(let i=0;i<c.length&&!q;i+=2){q=labFileName(c[i]);if(q)rest=c[i+1]}}
       
       if(ur&&(!LABB.some(z=>z[0]==q[0]))&&(!q||got[q[0]]))return;
       
       /* Test name wrapping handling */
-      const own=lfPlain(q[1]).toLowerCase().split(/[ ,]/).filter(w=>w.length>4&&w!='total').pop()||'#',nb=[rows[ri-1],rows[ri+1]].map(z=>z&&z.length==1&&(!/\d/.test(z[0].t))&&z[0].t.length<50);
-      if(nb.some(z=>{const h=own.replace(/[^a-z ]/g,'').trim();return h===lfClean(z[0].t).replace(/[^a-z ]/g,'').trim() && !/\btestosterone|vitamin|prostate/i.test(z[0].t.toLowerCase())})){return}
+      const own=LFPlain(q[1]).toLowerCase().split(/[ ,]/).filter(w=>w.length>4&&w!='total').pop()||'#',nb=[rows[ri-1],rows[ri+1]].map(z=>z&&z.length==1&&(!/\d/.test(z[0].t))&&z[0].t.length<50);
+      if(nb.some(z=>{const h=own.replace(/[^a-z ]/g,'').trim();return h===LFClean(z[0].t).replace(/[^a-z ]/g,'').trim() && !/\btestosterone|vitamin|prostate/i.test(z[0].t.toLowerCase())})){return}
       
       /* Parse the result value */
-      const k=q[0],nu=!!q[5],any=q[5]==2,want=nu?'':lfU(lfPlain(q[2])),[lo,hi]=nu?[0,Infinity]:labR(k);
+      const k=q[0],nu=!!q[5],any=q[5]==2,want=nu?'':LFU(LFPlain(q[2])),[lo,hi]=nu?[0,Infinity]:labR(k);
       let v=null,why='',flag='',rng=null;
       
       const one=new RegExp('^'+LFV+'$','i');
-      const un=lfU((new RegExp('(?:^|\\s)('+LFX+')(?=\\s|$)','i').exec(rest)||[])[1]);
+      const un=LFU((new RegExp('(?:^|\\s)('+LFX+')(?=\\s|$)','i').exec(rest)||[])[1]);
       const rm=new RegExp('(?:^|\\s)'+LFR+'(?=\\s|$)','i').exec(rest);
       if(rm)rng=rm[1]?[+rm[1].replace(/,/g,''),+rm[2].replace(/,/g,'')]:rm[3]=='<'?[-Infinity,+rm[4].replace(/,/g,'')]:[+rm[4].replace(/,/g,''),Infinity];
       
@@ -148,7 +147,7 @@ function labFileParse(rows){
       
       /* Build the result object */
       const ut=(new RegExp('(?:^|\\s)('+LFX+')(?=\\s|$)','i').exec(rest)||[])[1]||'',fin=n=>rng&&isFinite(n);
-      const o={k,v,src:txt.slice(0,140),why,nm:lfPlain(q[1]),u:nu?ut:lfPlain(q[2])};
+      const o={k,v,src:txt.slice(0,140),why,nm:LFPlain(q[1]),u:nu?ut:LFPlain(q[2])};
       if(nu)Object.assign(o,{nu:1,lo:fin(rng&&rng[0])?rng[0]:0,hi:fin(rng&&rng[1])?rng[1]:0},!rng?{nr:1}:!isFinite(rng[1])?{fl:1}:{});
       
       /* Handle duplicate labs */
@@ -158,10 +157,10 @@ function labFileParse(rows){
   return{date:dsrc:date?ds.get(date):'',rows:Object.values(got)}};
 
 /* Enhanced name lookup - also checks against plain lab names */
-const lfAny=nm=>{const n=lfClean(nm).replace(/^[^a-z]+/i,'').replace(/[:.\s]+$/,'');if(!/^[a-z][a-z0-9 ,()\/%-]{1,27}$/i.test(n))return null;
+const lfAny=nm=>{const n=LFClean(nm).replace(/^[^a-z]+/i,'').replace(/[:.\s]+$/,'');if(!/^[a-z][a-z0-9 ,()\/%-]{1,27}$/i.test(n))return null;
  const knownWords=['page|patient|phone|fax|date|age|sex|account|specimen|order|result|reference|range|units|note|comment|stage|risk|optimal|normal|high|low|goal|target|adult|male|female|men|women|males|females']+LFQ;
  const f=n.replace(/\s+/g,' ').trim();if(knownWords.test(f))return null;
- return labAll().find(m=>{const nm=lfPlain(m[1]);return nm.toLowerCase()===f.toLowerCase()});};
+ return labAll().find(m=>{const nm=LFPlain(m[1]);return nm.toLowerCase()===f.toLowerCase()});};
 
 /* PDF/CSV parser - unchanged */
 async function labFileLines(file){const nm=file.name.toLowerCase();
@@ -180,8 +179,8 @@ async function labFile(file){if(!file||lfLocked()||document.querySelector('.ovl'
 /* Display logic - unchanged */
 const pkGrp=n=>{const i=LFC.findIndex(c=>c[0]==n);return i<0?(LABB.some(m=>m[1]==n)?/^Hem/.test(n)?1:0:9):LFG.filter(g=>i>=g).length},pkMain=k=>k=='tt'||k=='ft',pkSees=k=>pkMain(k)||!(S.labh||{})[k],pkKeep=L=>{S.labh=S.labh||{};L.forEach(x=>{if(x.on)delete S.labh[x.k];else S.labh[x.k]=1})};
 function labPick(file){const known=new Set(labAll().map(m=>m[0])),first=!(S.labx||[]).length;let date=file&&file.date||'',more=!file||first,ask=null;
- const L=file?file.rows.map(r=>Object.assign({},r,{on:known.has(r.k)&&pkSees(r.k),nw:!known.has(r.k)})):labAll().map(([k,nm])=>({k,nm:lfPlain(nm),on:pkSees(k)}));
- if(file)labAll().filter(m=>pkSees(m[0])&&!L.some(x=>x.k==m[0])).forEach(([k,nm])=>L.push({k,nm:lfPlain(nm),on:true,gone:1}));
+ const L=file?file.rows.map(r=>Object.assign({},r,{on:known.has(r.k)&&pkSees(r.k),nw:!known.has(r.k)})):labAll().map(([k,nm])=>({k,nm:LFPlain(nm),on:pkSees(k)}));
+ if(file)labAll().filter(m=>pkSees(m[0])&&!L.some(x=>x.k==m[0])).forEach(([k,nm])=>L.push({k,nm:LFPlain(nm),on:true,gone:1}));
  let Q=[];const setDate=d=>{date=d;const ex=(S.labs||[]).filter(q=>q&&q.date==d).pop();L.forEach(x=>{if(!file||x.gone)return;const was=ex?+ex[x.k]||0:0;x.val=x.v;x.kept=0;x.done=0;delete x.q;if(was)x.kept=1;if(was&&x.v!=null&&was!==x.v){x.q={h:`Which ${x.nm} is right?`,opt:[was,x.v],p:'Already saved for this date: '+was+'. Report: '+x.v};x.val=was}else if(was&&x.v==null){x.val=null}else if(x.v==null){x.val=0}});
  if(date)setDate(date);else if(file)ask={date:1};
  const lead=L.filter(x=>x.on).sort((a,b)=>!pkMain(a.k)-!pkMain(b.k)),rest=L.filter(x=>!x.on&&!(file&&x.v==null&&!x.opt&&/^No result/.test(x.why||''))).sort((a,b)=>pkGrp(a.nm)-pkGrp(b.nm)),nw=first?[]:rest.filter(x=>x.nw),far=rest.filter(x=>!nw.includes(x));
