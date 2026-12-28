@@ -161,7 +161,7 @@ function snCmd(x,l,now){let m;const ov='overview',W=snWhen(x,now),R=W?snRest(x,W
   const E=snEv(n,W&&W.exp?W.d:null),T=snTd(n),all=E.map(e=>[`Delete <b>${esc(e.t)}</b>${snDay(e.d,e.tm)}?`,e.t+', '+parseD(e.d).toLocaleDateString('en-US',{month:'short',day:'numeric'}),snChg(['cev'],e.t,'[data-w=cal]',()=>{S.cev=S.cev.filter(q=>q.id!=e.id)})]).concat(W?[]:T.map(q=>[`Delete <b>${esc(q.t)}</b>from your checklist?`,q.t,snChg(['todo'],q.t,'[data-w=todo]',()=>{S.todo=S.todo.filter(z=>z.id!=q.id)})]));
   if(all.length==1)return snYes(all[0][0],'Delete',all[0][2]);if(all.length)return{ask:1,k:'yes',say:'Delete which one?',mark:[],alt:all.slice(0,4).map(q=>({to:q[1],run:q[2]}))}}
  /* widgets */
- if((m=/^(add|show|hide|remove)(?: (?:a|the|my))* (.+?)(?: (?:widget|tile))$/.exec(l))){const e=Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase()==m[2])||Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase().includes(m[2])),on=/add|show/.test(m[1]);if(e){const q=lay().find(z=>z.id==e[0]);if(q&&!!q.on!=on)return snSet('set',`<b>${esc(e[1].t)}</b>${on?'Added to':'Taken off'} Overview`,snChg(['layout'],e[1].t,`[data-w=${e[0]}]`,()=>{lay().find(z=>z.id==e[0]).on=on}));return snAns(esc(e[1].t)+(on?' is already there':' is not on Overview'))}}
+ if((m=/^(add|show|hide|remove)(?: (?:a|the|my))* (.+?)(?: (?:widget|tile))$/.exec(l))){const e=Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase()==m[2])||Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase().includes(m[2])),on=/add|show/.test(m[1]);if(e){const q=lay().find(z=>z.id==e[0]);if(q&&!!q.on!=on)return snSet('set',`<b>${esc(e[1].t)}</b>${on?'Added to':'Taken off'} Dashboard`,snChg(['layout'],e[1].t,`[data-w=${e[0]}]`,()=>{lay().find(z=>z.id==e[0]).on=on}));return snAns(esc(e[1].t)+(on?' is already there':' is not on Dashboard'))}}
  return null}
 /* ---- questions: answered here from what is already stored, nothing saved ---- */
 function snAsk(l){l=l.replace(/\?+$/,'').replace(/\bwhat'?s\b/,'what is').replace(/\bwhen'?s\b/,'when is').replace(/\bhow'?s\b/,'how is').replace(/\b(?:my|the|current|right now|now)\b ?/g,'').replace(/\s+/g,' ').trim();let m;const tk=today(),
@@ -225,7 +225,7 @@ snHi=()=>{const h=new Date().getHours();return h>=5&&h<12?'Good morning':h>=12&&
 let SNGO=null;
 const snHead=()=>{const n=S.profile&&S.profile.name?esc(S.profile.name):'';return `<div class="aq1"><h1>${snHi()}${n?', '+n:''}.</h1><button type="button" class="btn ghost" data-act="cust">${ic('cust',15)} ${ed?'Done':'Customize'}</button></div>`};
 // Keep one action panel across page changes so the preview and Undo survive renders.
-document.body.insertAdjacentHTML('beforeend', `<form class="sn aq" id="sn" popover="auto" aria-label="Quick action" autocomplete="off"><div class="snl"><label class="aqq" for="snq">Quick action</label><div class="snb"><input id="snq" placeholder="Type an action…" autofocus name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div></div><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div><button class="btn sng" type="submit" hidden></button></div></form>`);
+document.body.insertAdjacentHTML('beforeend', `<form class="sn aq" id="sn" popover="auto" aria-label="Quick action" autocomplete="off"><div class="snl"><label class="aqq" for="snq">Quick action</label><div class="snb"><input id="snq" placeholder="How can I help you?" autofocus name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div></div><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div><button class="btn sng" type="submit" hidden></button></div></form>`);
 const actionPanel = document.getElementById('sn');
 new ResizeObserver(() => snFit()).observe(document.getElementById('side'));
 new ResizeObserver(() => snFit()).observe(actionPanel);
@@ -253,7 +253,6 @@ const snLabel=r=>!r||r.ask||!r.to?'':r.k=='ans'||r.k=='do'||r.k=='undo'||r.k=='m
 function snPaint(){
  const f=actionPanel,q=f.elements.snq,s=snQ('.aqs',f),g=snQ('.sng',f),r=SNT.trim()?SNR:null;
  if(q.value!==SNT)q.value=SNT;
- q.placeholder=snTip()||'Type an action…';
  const z=SNGO?`<span>${SNGO.words}</span>`:r?snUnder(r):SND?`<span class="ok">${snTick}Saved <b>${(SND.n||[SND.txt]).map(esc).join(', ').replace(/, ([^,]*)$/,' and $1')}</b></span>${snLnk('Undo','data-snu')}`:'';if(s._h!==z){s.innerHTML=z;s._h=z}
  const t=SNGO?'':snLabel(r),b=t?esc(t)+' '+snEnt:'';g.hidden=!t;snQ('.aqw',f).hidden=!z&&!t;if(t&&g._h!==b){g.innerHTML=b;g._h=b}f.classList.toggle('go',!!SNGO);snFit(f)}
 // Anchor the field above the profile, even when the sidebar width changes.
