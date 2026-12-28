@@ -36,4 +36,6 @@ async function C(f){const i=f.elements.q,q=i.value.trim();if(!q)return false;i.v
  }catch(e){b.textContent='Something went wrong'+(e&&e.message?': '+e.message:'.')}
  $('#log').scrollTop=1e9;return false}
 {const a=bub('ai','Hi. I can log spending, set your lifting split, mark macro days, edit cells in your spreadsheet, and rearrange your dashboard. Try one of these:'),c=document.createElement('div');c.className='chips';c.innerHTML=['I hit my macros today','Set Monday as Push: bench 4x8, incline DB 3x10','Add $45 for groceries'].map(t=>`<button data-chip>${t}</button>`).join('');a.after(c)}
-showLock();render();
+showLock();
+// Overview needs the typing controls defined by the final script.
+document.addEventListener('DOMContentLoaded', render, {once:true});
