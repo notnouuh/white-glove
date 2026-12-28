@@ -2,3 +2,10 @@ node_modules/
 release/
 dist/
 site/
+
+# Keep lab reports and personal backups out of source control.
+*.pdf
+whiteglove-data.json
+backups/
+.env
+*.key
