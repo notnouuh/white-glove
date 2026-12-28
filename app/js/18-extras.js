@@ -12,7 +12,7 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 const PATCH={title:'Patch notes',items:[
 'Labs: upload a report and it reads every blood test in it. Tap the ones you want on your Labs page. The rest are saved too, just not shown',
 'It asks only when a number in the report is unclear, and remembers your picks for next time',
-'The pencil on Labs changes what is shown. You can also type \u201cshow ldl on labs\u201d on Dashboard']};
+'The pencil on Labs changes what is shown. You can also type \u201cshow ldl on labs\u201d on Overview']};
 async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
 try{localStorage.setItem('wg.seen',v)}catch(e){}
 if(seen===null||seen===v)return;

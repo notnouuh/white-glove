@@ -5,7 +5,7 @@ function bub(c,t){const d=document.createElement('div');d.className='m '+c;d.tex
 const T=(name,description,props,fn,opt)=>({name,description,inputSchema:{type:'object',properties:Object.fromEntries(Object.entries(props).map(([k,v])=>[k,{type:v}])),required:Object.keys(props).filter(k=>!(opt||[]).includes(k))},execute:i=>{const r=fn(i);save();render();return r==null||r===1?'done':r}});
 const entry=id=>lay().find(w=>w.id==id);
 const TOOLS=[
- T('add_calendar_event','Add an event to the Dashboard calendar. date is YYYY-MM-DD, time is optional HH:MM (24h)',{date:'string',title:'string',time:'string'},i=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return 'date must be YYYY-MM-DD';calArr().push({id:uid(),d:i.date,t:String(i.title||'').trim(),tm:/^\d{2}:\d{2}$/.test(i.time||'')?i.time:'',c:0})},['time']),
+ T('add_calendar_event','Add an event to the Overview calendar. date is YYYY-MM-DD, time is optional HH:MM (24h)',{date:'string',title:'string',time:'string'},i=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return 'date must be YYYY-MM-DD';calArr().push({id:uid(),d:i.date,t:String(i.title||'').trim(),tm:/^\d{2}:\d{2}$/.test(i.time||'')?i.time:'',c:0})},['time']),
  T('save_holding','Add or update an investment holding in an account (401k, roth, or brokerage)',{ticker:'string',shares:'number',cost_per_share:'number',account:'string',price:'number'},i=>A.hold({ticker:i.ticker,shares:i.shares,cost:i.cost_per_share,price:i.price,acct:i.account}),['price','account']),
  T('refresh_prices','Fetch live market prices for all holdings',{},()=>{refreshPx(false);return 'refreshing'}),
  T('update_price','Set a fallback price used only when no live quote is available',{ticker:'string',price:'number'},i=>A.price(i)?'updated':'ticker not found'),
@@ -36,6 +36,4 @@ async function C(f){const i=f.elements.q,q=i.value.trim();if(!q)return false;i.v
  }catch(e){b.textContent='Something went wrong'+(e&&e.message?': '+e.message:'.')}
  $('#log').scrollTop=1e9;return false}
 {const a=bub('ai','Hi. I can log spending, set your lifting split, mark macro days, edit cells in your spreadsheet, and rearrange your dashboard. Try one of these:'),c=document.createElement('div');c.className='chips';c.innerHTML=['I hit my macros today','Set Monday as Push: bench 4x8, incline DB 3x10','Add $45 for groceries'].map(t=>`<button data-chip>${t}</button>`).join('');a.after(c)}
-showLock();
-// Dashboard needs the typing controls defined by the final script.
-document.addEventListener('DOMContentLoaded', render, {once:true});
+showLock();render();

@@ -161,7 +161,7 @@ function snCmd(x,l,now){let m;const ov='overview',W=snWhen(x,now),R=W?snRest(x,W
   const E=snEv(n,W&&W.exp?W.d:null),T=snTd(n),all=E.map(e=>[`Delete <b>${esc(e.t)}</b>${snDay(e.d,e.tm)}?`,e.t+', '+parseD(e.d).toLocaleDateString('en-US',{month:'short',day:'numeric'}),snChg(['cev'],e.t,'[data-w=cal]',()=>{S.cev=S.cev.filter(q=>q.id!=e.id)})]).concat(W?[]:T.map(q=>[`Delete <b>${esc(q.t)}</b>from your checklist?`,q.t,snChg(['todo'],q.t,'[data-w=todo]',()=>{S.todo=S.todo.filter(z=>z.id!=q.id)})]));
   if(all.length==1)return snYes(all[0][0],'Delete',all[0][2]);if(all.length)return{ask:1,k:'yes',say:'Delete which one?',mark:[],alt:all.slice(0,4).map(q=>({to:q[1],run:q[2]}))}}
  /* widgets */
- if((m=/^(add|show|hide|remove)(?: (?:a|the|my))* (.+?)(?: (?:widget|tile))$/.exec(l))){const e=Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase()==m[2])||Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase().includes(m[2])),on=/add|show/.test(m[1]);if(e){const q=lay().find(z=>z.id==e[0]);if(q&&!!q.on!=on)return snSet('set',`<b>${esc(e[1].t)}</b>${on?'Added to':'Taken off'} Dashboard`,snChg(['layout'],e[1].t,`[data-w=${e[0]}]`,()=>{lay().find(z=>z.id==e[0]).on=on}));return snAns(esc(e[1].t)+(on?' is already there':' is not on Dashboard'))}}
+ if((m=/^(add|show|hide|remove)(?: (?:a|the|my))* (.+?)(?: (?:widget|tile))$/.exec(l))){const e=Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase()==m[2])||Object.entries(DEF).find(([,d])=>d.t&&d.t.toLowerCase().includes(m[2])),on=/add|show/.test(m[1]);if(e){const q=lay().find(z=>z.id==e[0]);if(q&&!!q.on!=on)return snSet('set',`<b>${esc(e[1].t)}</b>${on?'Added to':'Taken off'} Overview`,snChg(['layout'],e[1].t,`[data-w=${e[0]}]`,()=>{lay().find(z=>z.id==e[0]).on=on}));return snAns(esc(e[1].t)+(on?' is already there':' is not on Overview'))}}
  return null}
 /* ---- questions: answered here from what is already stored, nothing saved ---- */
 function snAsk(l){l=l.replace(/\?+$/,'').replace(/\bwhat'?s\b/,'what is').replace(/\bwhen'?s\b/,'when is').replace(/\bhow'?s\b/,'how is').replace(/\b(?:my|the|current|right now|now)\b ?/g,'').replace(/\s+/g,' ').trim();let m;const tk=today(),
@@ -222,19 +222,8 @@ function snParse(raw,now){now=now||Date.now();const t=String(raw||''),x=t.trim()
 /* ---------- the header: greeting, then the question in the same type, then the cursor and one quiet suggestion ---------- */
 const snEnt='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v5H3.5M7 4.5L3.5 8 7 11.5"/></svg>',snTick='<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="#2f6bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l3 3 6-7"/></svg>',
 snHi=()=>{const h=new Date().getHours();return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening'},snCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let SNGO=null;
-const snHead=()=>{const n=S.profile&&S.profile.name?esc(S.profile.name):'';return `<div class="aq1"><h1>${snHi()}${n?', '+n:''}.</h1><button type="button" class="btn ghost" data-act="cust">${ic('cust',15)} ${ed?'Done':'Customize'}</button></div>`};
-// Keep one action panel across page changes so the preview and Undo survive renders.
-document.body.insertAdjacentHTML('beforeend', `<form class="sn aq" id="sn" popover="auto" aria-label="Quick action" autocomplete="off"><div class="snl"><label class="aqq" for="snq">Quick action</label><div class="snb"><input id="snq" placeholder="How can I help you?" autofocus name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div></div><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div><button class="btn sng" type="submit" hidden></button></div></form>`);
-const actionPanel = document.getElementById('sn');
-new ResizeObserver(() => snFit()).observe(document.getElementById('side'));
-new ResizeObserver(() => snFit()).observe(actionPanel);
-actionPanel.addEventListener('toggle', () => {
-  if (!actionPanel.matches(':popover-open')) return;
-  if (lfLocked()) { actionPanel.hidePopover(); return; }
-  snPaint();
-  actionPanel.elements.snq.focus();
-});
+let SNG=false,SNGO=null;
+const snHead=()=>{queueMicrotask(snPaint);const n=S.profile&&S.profile.name?esc(S.profile.name):'';return `<form class="sn aq" id="sn" autocomplete="off"><div class="aq1"><h1>${snHi()}${n?', '+n:''}.</h1><button type="button" class="btn ghost" data-act="cust">${ic('cust',15)} ${ed?'Done':'Customize'}</button></div><div class="snl"><label class="aqq" for="snq">What can I do for you?</label><div class="snb"><div class="snm" aria-hidden="true"></div><input id="snq" name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div><button class="btn sng" type="submit" hidden></button></div><svg class="snv" aria-hidden="true"><path/><path class="fl" pathLength="1"/><circle r="6"/></svg><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div></div></form>`};
 /* suggestions are things that work and make sense right now. Never a stored amount */
 const snTips=()=>{const h=dayHit(today()),L=(S.bw||[]).slice(-1)[0],c=(S.accts||[]).find(q=>q.k=='debt');return[(S.meds||[]).some(m=>/^(?:Overdue|Due today)/.test(medStat(m).t))?'took my dose':'',!snLkd('fin')?'update '+(c?c.name.toLowerCase().split(' ')[0]:'savings')+' balance to 500':'','add a holding',!h.p?'hit protein and carbs':'','dentist friday 3pm',labNext()?'when is my next draw?':'upload my labs',!L||L.date!=today()?'log my weight':'','buy creatine','what am i lifting today?'].filter(Boolean)},snTip=()=>{const T=snTips();return T[SNI%T.length]},
 snNm={bw:'Body Weight',mac:'Nutrition',dose:'Protocol',cal:'Calendar',todo:'Checklist',note:'Notes',rem:'Reminder',lab:'Labs'},snLnk=(t,a)=>`<button type="button" class="lk" ${a}>${esc(t)}</button>`;
@@ -246,46 +235,39 @@ function snUnder(r){const bt=(o,i)=>`<button type="button" class="btn ghost" dat
  if(r.k=='acct'&&r.big)return `<span><b>${esc(r.row)}</b><b class="big">${r.big}</b>${r.sub||''}</span>`+or;
  if(r.ask)return `<span class="q">${r.say}</span>`+r.alt.map(bt).join('');
  if(r.fix!=null)return `<span>Did you mean <b>${r.fix}?</b>${r.say}</span>`+or;
- if(r.k=='cal'&&r.say.startsWith('<b>'))return `<span class="event-preview">${r.say.replace('</b>', '</b>Calendar · ')}</span>`+or;
  if(r.k=='go')return `<span>Opens <b>${esc(r.to)}</b></span>`;
  return `<span>${['wait','do','undo','set','many'].includes(r.k)?'':(snNm[r.k]||'')+' '}${r.say}</span>`+or}
 const snLabel=r=>!r||r.ask||!r.to?'':r.k=='ans'||r.k=='do'||r.k=='undo'||r.k=='many'?r.to:r.k=='trip'||r.k=='go'?'Open':r.early?'Log Early':r.cf?'Log Again':r.k=='acct'?'Update':r.fix!=null?'Yes, Save':'Save';
-function snPaint(){
- const f=actionPanel,q=f.elements.snq,s=snQ('.aqs',f),g=snQ('.sng',f),r=SNT.trim()?SNR:null;
- if(q.value!==SNT)q.value=SNT;
- const z=SNGO?`<span>${SNGO.words}</span>`:r?snUnder(r):SND?`<span class="ok">${snTick}Saved <b>${(SND.n||[SND.txt]).map(esc).join(', ').replace(/, ([^,]*)$/,' and $1')}</b></span>${snLnk('Undo','data-snu')}`:'';if(s._h!==z){s.innerHTML=z;s._h=z}
- const t=SNGO?'':snLabel(r),b=t?esc(t)+' '+snEnt:'';g.hidden=!t;snQ('.aqw',f).hidden=!z&&!t;if(t&&g._h!==b){g.innerHTML=b;g._h=b}f.classList.toggle('go',!!SNGO);snFit(f)}
-// Anchor the field above the profile, even when the sidebar width changes.
-function snFit(f=actionPanel){
-  if(!f.matches(':popover-open'))return;
-  const anchor=document.querySelector('#side .quick-action');
-  const box=anchor?.getBoundingClientRect();
-  const visible=box?.width>0&&!document.body.classList.contains('nosb');
-  f.style.width=(visible?box.width:236)+'px';
-  f.style.left=(visible?box.left:12)+'px';
-  f.style.bottom=(visible?innerHeight-box.bottom:16)+'px';
-  // Reserve space above the field so a long preview never covers the last menu item.
-  const extra=Math.max(0,f.offsetHeight-42);
-  document.getElementById('side').style.setProperty('--preview-space',extra+'px');
-}
+function snPaint(){const f=snQ('#sn');if(!f)return;const q=f.elements.snq,mi=snQ('.snm',f),s=snQ('.aqs',f),g=snQ('.sng',f),v=SNT,has=!!v.length,r=v.trim()?SNR:null;if(q.value!==v)q.value=v;if(!has)SNG=false;let h='';
+ if(!has)h=`<span class="gh">${esc(snTip())}</span>`;else{let c=0;(r&&r.mark||[]).forEach(([a,b,k])=>{a=Math.max(a,c);b=Math.min(b,v.length);if(b<=a)return;h+=esc(v.slice(c,a))+`<span class="pl ${k}">${esc(v.slice(a,b))}</span>`;c=b});h+=esc(v.slice(c))}
+ if(mi._h!==h){mi.innerHTML=h;mi._h=h}
+ const z=SNGO?`<span>${SNGO.words}</span>`:r?snUnder(r):has&&v.trim()?s._h||'':SND?`<span class="ok">${snTick}Saved <b>${(SND.n||[SND.txt]).map(esc).join(', ').replace(/, ([^,]*)$/,' and $1')}</b></span>${snLnk('Undo','data-snu')}`:`<span>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</span>`;if(s._h!==z){s.innerHTML=z;s._h=z}
+ const t=SNGO?'':snLabel(r),b=t?esc(t)+' '+snEnt:'';g.hidden=!t;if(t&&g._h!==b){g.innerHTML=b;g._h=b}f.classList.toggle('go',!!SNGO);snFit(f)}
+/* room for his words: the question stays while they fit beside it, then gives way until the line is empty again. Only then does the type get smaller, and last of all it scrolls */
+function snFit(f){f=f||snQ('#sn');if(!f)return;const l=snQ('.snl',f),b=snQ('.snb',f),qq=snQ('.aqq',f),mi=snQ('.snm',f),q=f.elements.snq,g=snQ('.sng',f),pa=snQ('.snv path',f),fl=snQ('.snv .fl',f),ci=snQ('.snv circle',f),s=snQ('.aqs',f),x0=b.getBoundingClientRect().left,has=!!SNT.length,was=qq.classList.contains('away');let ok=false;
+ for(const[z,away]of has?(SNG?[[30,1],[26,1],[23,1],[20,1]]:[[30,0],[30,1],[26,1],[23,1],[20,1]]):[[30,0]]){l.style.fontSize=z+'px';qq.classList.toggle('away',!!away);if(mi.scrollWidth<=b.clientWidth-(has?26:6)){ok=true;break}}
+ const away=qq.classList.contains('away');if(has&&away)SNG=true;if(!has&&!ok){/* a suggestion that does not fit is skipped, so the type never changes size on its own */const T=snTips();for(let n=0;n<T.length&&mi.scrollWidth>b.clientWidth-6;n++){SNI++;mi.innerHTML=`<span class="gh">${esc(snTip())}</span>`;mi._h=mi.innerHTML}}
+ f.classList.toggle('tight',!has&&mi.scrollWidth>b.clientWidth-6);if(away!=was&&f._r&&!snCalm())b.animate([{transform:`translateX(${x0-b.getBoundingClientRect().left}px)`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.3,1)'});f._r=1;
+ if(!ok&&has&&q.selectionEnd==SNT.length)q.scrollLeft=q.scrollWidth;mi.style.transform=ok||!has?'':`translateX(${-q.scrollLeft}px)`;s.classList.remove('over');s.classList.toggle('over',s.scrollWidth>s.clientWidth+1);
+ const F=f.getBoundingClientRect(),L=l.getBoundingClientRect(),R=document.createRange();R.selectNodeContents(mi);const y=Math.round(L.top-F.top+L.height/2)+.5,B=b.getBoundingClientRect(),x=Math.min(b.offsetLeft+R.getBoundingClientRect().right-mi.getBoundingClientRect().left+8,b.offsetLeft+B.width)+16,X=g.hidden?F.width-8:g.offsetLeft-2,on=X-x>24,d=on?`M${x} ${y}H${X-(g.hidden?6:0)}`:'';pa.setAttribute('d',d);fl.setAttribute('d',d);ci.style.display=on&&g.hidden?'':'none';ci.setAttribute('cx',X);ci.setAttribute('cy',y)}
 function snRead(){clearTimeout(SNH);SNR=SNT.trim()?snParse(SNT):null;snPaint()}
 /* forget everything typed, for example when the app locks */
-function snClear(){actionPanel.hidePopover();if(SNGO)clearTimeout(SNGO.t);SNGO=null;SNT='';SNR=null;SND=null;SNU.length=0;snStop();if(snQ('#sn'))snPaint()}
+function snClear(){if(SNGO)clearTimeout(SNGO.t);SNGO=null;SNT='';SNR=null;SND=null;SNU.length=0;snStop();if(snQ('#sn'))snPaint()}
 /* going somewhere: say where, fill the line, change the page, then open the pop-up. Enter again skips the wait, Esc cancels */
 function snTrip(o){if(SNGO||lfLocked())return;const g=snGrp(o.pg);if(snLkd(o.pg)){askPw(()=>{TUN[g]=true;snTrip(o)},{t:'Unlock '+snPg(g)});return}
  if(o.show&&snHid()){if(EV()){toast('Privacy mode is on. Turn it off in Settings to open this');return}askPw(()=>{REVEAL=true;armHide();snTrip(o)});return}
- const same=tab==o.pg,calm=snCalm(),fill=o.fill?', with '+esc(o.fill)+' filled in':'',at=tab,end=()=>{if(SNGO!==G)return;clearTimeout(G.t);SNGO=null;if(tab!=at)return;SNT='';SNR=null;SND=null;if(lfLocked())return;actionPanel.hidePopover();if(same)render();else go(o.pg);if(o.open)setTimeout(()=>{if(!lfLocked()&&tab==o.pg)o.open()},same||calm?0:150)},G=SNGO={end,words:same&&o.name!=snPg(o.pg)?`Opening <b>${esc(o.name)}</b>${fill}`:`Taking you to <b>${snPg(o.pg)}</b>${fill}`};
+ const same=tab==o.pg,calm=snCalm(),fill=o.fill?', with '+esc(o.fill)+' filled in':'',at=tab,end=()=>{if(SNGO!==G)return;clearTimeout(G.t);SNGO=null;if(tab!=at)return;SNT='';SNR=null;SND=null;if(lfLocked())return;if(same)render();else go(o.pg);if(o.open)setTimeout(()=>{if(!lfLocked()&&tab==o.pg)o.open()},same||calm?0:150)},G=SNGO={end,words:same&&o.name!=snPg(o.pg)?`Opening <b>${esc(o.name)}</b>${fill}`:`Taking you to <b>${snPg(o.pg)}</b>${fill}`};
  const f=snQ('#sn');if(f)f.style.setProperty('--t',(same?300:500)+'ms');snPaint();G.t=setTimeout(end,calm?400:same?350:650)}
-function snUndo(){const d=SND||SNU[SNU.length-1];if(!d)return;const i=SNU.indexOf(d);if(i>=0)SNU.splice(i,1);SND=null;SNT='';SNR=null;snStop();snPaint();const ok=d.undo();if(ok===false){if(d.flies)save();render();toast(d.flies?'Part of that was changed since, so only the rest was undone':'That was changed since, or is locked, so nothing was undone');return}save();render();toast('Undone')}
+function snUndo(){const d=SND||SNU[SNU.length-1];if(!d)return;const i=SNU.indexOf(d);if(i>=0)SNU.splice(i,1);SND=null;SNT='';SNR=null;snStop();const ok=d.undo();if(ok===false){if(d.flies)save();render();toast(d.flies?'Part of that was changed since, so only the rest was undone':'That was changed since, or is locked, so nothing was undone');return}save();render();toast('Undone')}
 function snSave(o){if(!o||SNGO||lfLocked())return;if(o.k=='undo'){snUndo();return}if(o.k=='trip'){snTrip(o);return}if(o.nav&&!o.run){snTrip({pg:o.nav,name:snPg(o.nav)});return}
- if(o.fn){if(!(o.keep||o.k=='ans')){SNT='';SNR=null;SND=null;actionPanel.hidePopover();render()}o.fn();return}if(!o.run)return;
- const f=snQ('#sn'),g=f&&snQ('.sng',f),from=(f&&g&&!g.hidden&&g||f&&snQ('.aqs',f)||document.body).getBoundingClientRect(),go2=()=>{const d=o.run();if(!d){if(snLkd('fin'))toast('Finances is locked. Unlock it first');snRead();return}if(typeof o.keep=='string'){S.sncard=(S.sncard||[]).concat(o.keep)}SNT='';SNR=null;SND=d;SNI++;SNU.push(d);if(SNU.length>50)SNU.shift();save();render();snPaint();const q=snQ('#snq');if(q)q.focus({preventScroll:true});snFly(from,d);d.t=setTimeout(()=>{if(SND===d){SND=null;snPaint()}},12000)};
+ if(o.fn){if(!(o.keep||o.k=='ans')){SNT='';SNR=null;SND=null;render()}o.fn();return}if(!o.run)return;
+ const f=snQ('#sn'),g=f&&snQ('.sng',f),from=(f&&snQ('.snm .pl',f)||g&&!g.hidden&&g||f&&snQ('.aqs',f)||document.body).getBoundingClientRect(),go2=()=>{const d=o.run();if(!d){if(snLkd('fin'))toast('Finances is locked. Unlock it first');snRead();return}if(typeof o.keep=='string'){S.sncard=(S.sncard||[]).concat(o.keep)}SNT='';SNR=null;SND=d;SNI++;SNU.push(d);if(SNU.length>50)SNU.shift();save();render();const q=snQ('#snq');if(q)q.focus({preventScroll:true});snFly(from,d);d.t=setTimeout(()=>{if(SND===d){SND=null;snPaint()}},12000)};
  if(o.cf)confirmSheet(o.cf[0],o.cf[1],o.cf[2],go2);else go2()}
 const snPut=t=>{SNT=t;SND=null;const q=snQ('#snq');if(!q)return;q.value=t;q.focus();q.setSelectionRange(t.length,t.length);snRead()};
 document.addEventListener('click',e=>{if(!e.target.closest||!snQ('#sn'))return;const a=e.target.closest('[data-snx]');if(a){snPut(a.dataset.snx);return}if(e.target.closest('.aq .snl')&&!e.target.closest('button'))snQ('#snq').focus()});
-/* the right arrow takes the suggestion. Ctrl+K reaches the line from any page */
-document.addEventListener('keydown',e=>{if(e.target.id=='snq'&&(e.key=='ArrowRight'||e.key=='Tab'&&!e.shiftKey)&&!SNT&&e.key!='Tab'){e.preventDefault();snPut(snTip())}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'&&!lfLocked()&&!snQ('.ovl,.mdl,#amod,#hmod,#rmod,#dmodl')){e.preventDefault();if(!actionPanel.matches(':popover-open'))actionPanel.showPopover();actionPanel.elements.snq.focus()}},true);
+/* the right arrow takes the suggestion. Home or Ctrl+K reaches the line from any page; inside a box, Home still moves the cursor */
+document.addEventListener('keydown',e=>{if(e.target.id=='snq'&&(e.key=='ArrowRight'||e.key=='Tab'&&!e.shiftKey)&&!SNT&&e.key!='Tab'){e.preventDefault();snPut(snTip())}if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'||e.key=='Home'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&!(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')))&&!lfLocked()&&!snQ('.ovl,.mdl,#amod,#hmod,#rmod,#dmodl')){e.preventDefault();if(tab!='overview')go('overview');const m=snQ('#main');if(m)m.scrollTop=0;const q=snQ('#snq');if(q)q.focus()}},true);
 /* the date box in Add Holding */
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('form[data-f=hold]');if(f&&!f._pk&&e.target.closest('[data-pk]')){f._pk=1;pkWire(f)}},true);
 addEventListener('resize',()=>snFit());
-
+setInterval(()=>{const f=snQ('#sn');if(!f||SNT||SND||SNGO||document.hidden)return;SNI++;const g=snQ('.gh',f),n=()=>{if(!SNT)snPaint()};if(g&&!snCalm())g.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'}).onfinish=n;else n()},6000);
