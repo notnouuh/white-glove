@@ -2,17 +2,19 @@
 /* ---------- Lab results from a file (ENHANCED) ---------- */
 /* Supports LabCorp naming conventions and generic field detection for better auto-mapping */
 const LFQ='serum|plasma|blood|whole|direct|ms|lc|lcms|lc\/ms|sensitive|ultra|high|sensitivity|adult|males?|men|immunoassay|ia|eclia|dialysis|equilibrium|by|quantitative|s|p|b',
-LFN={tt:[/testosterone|testost\.?/,'total',/free|bioavail|weakly|ratio|%|percent|dihydro/],ft:[/testosterone|testost\.?/,'free|calculated|calc',/bioavail|weakly|ratio|%|percent|total|\+|&/,/\bfree\b/],e2:[/^(?:serum |total )?(?:o?estradiol|e2)\b/,'total|e2|17-?beta',/free|ratio|%/],hgb:[/^(?:h(?:a?)emoglobin|hgb)\b/,'hgb|hb',/a1c|glyc|mean|corpusc|electro|fract|variant/],hct:[/^(?:h(?:a?)ematocrit/i,'hct|hematocrit'
+LFN={tt:[/testosterone|testost\.?/,'total',/free|bioavail|weakly|ratio|%|percent|dihydro/],ft:[/testosterone|testost\.?/,'free|calculated|calc',/bioavail|weakly|ratio|%|percent|total|\+|&/,/\bfree\b/],e2:[/^(?:serum |total )?(?:o?estradiol|e2)\b/,'total|e2|17-?beta',/free|ratio|%/],hgb:[/^(?:h(?:a?)emoglobin|hgb)\b/,'hgb|hb',/a1c|glyc|mean|corpusc|electro|fract|variant/],hct:[/^(?:h(?:a?)ematocrit/i,'hct|hematocrit'],
 LFU=u=>String(u||'').toLowerCase().replace(/\s/g,'').replace(/[\u03bc\u00b5]/g,'u'),
 LFUq=u=>{const x=lfU(u).replace(/^mcg/,'ug').replace(/m2$/,'');return/^(?:k|thousands?|x?10e3)\/(?:ul|mm3)$/.test(x)?'k/ul':/^(?:m|millions?|x?10e6)\/(?:ul|mm3)$/.test(x)?'m/ul':({'uiu/ml':'miu/l','mu/l':'miu/l','iu/l':'u/l','ug/l':'ng/ml','ng/l':'pg/ml','miu/ml':'iu/l*'}[x]||x)},
 LFPlain=h=>{const d=document.createElement('textarea');d.innerHTML=h;return d.value},
 LFClean=s=>String(s).replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u2264/g,'<=').replace(/\u2265/g,'>=').replace(/\u00a0/g,' ').trim(),
 LFV='([<>]=?)?\s?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s?\[(hh|ll|high|low|h|l|a|n|abn|abnormal|normal|crit)?\[?\)\]^*|\*\u2020]*',
 LFR='(?:(\d[\d,]*(?:\.\d+)?)\s?(?:-|to)\s?(\d[\d,]*(?:\.\d+)?)|(<|>)\s?(?:=|or\s=?)?\s?(\d[\d,]*(?:\.\d+)?)'),
-LFX='(?:x ?10\S*\/\S+|10\S*\/\S+|[a-z\u00b5\u03bc]+\/[a-z\d.\u00b5\u03bc]+(?:(?:\/[a-z\d.]+)?|%|ratio|index|fl|pg)';
+LFX='(?:x ?10\S*\/\S+|10\S*\/\S+|[a-z\u00b5\u03bc]+\/[a-z\d.\u00b5\u03bc]+(?:(?:\/[a-z\d.]+)?|%|ratio|index|fl|pg)',
+LFsq=s=>String(s).toLowerCase().replace(/[(),;:*]|(?<=\w)-(?=\w)|\s-\s/g,' ').replace(/\s+/g,' ').trim(),
+LFNew=(nm,i)=>labAll().find(q=>LFPlain(q[1]).toLowerCase()==nm.toLowerCase())||i>=0&&labAll().slice(LABB.length).find(q=>LFCR[i].test(LFsq(LFPlain(q[1]))))||[nm,nm,'',0,nm,1];
 /* Blood tests with names and patterns */
 const LABB=[['tt','Total Testosterone','ng/dL',0,'Total T'],['ft','Free Testosterone','pg/mL',1,'Free T'],['e2','Estradiol','pg/mL',0,'Estradiol'],['hgb','Hemoglobin','g/dL',1,'Hemoglobin'],['hct','Hematocrit','% ',1,'Hematocrit'],['pro','Progesterone','ng/mL',0,'Progesterone'],['dht','Dihydrotestosterone','ng/mL',0,'DHT']];
-/* Known lab tests with various naming patterns */
+/* Known lab tests with various naming patterns - Comprehensive LabCorp naming */
 const LFC=[
 ['SHBG','shbg|sex horm(?:one)? bind(?:ing)? globulin?'],
 ['LH','lh|luteinizing hormone'],
@@ -48,11 +50,38 @@ const LFC=[
 ['Vitamin B12','vitamin b12'],
 ['Ferritin','ferritin'],
 ['Iron','iron total|serum iron'],
-['CRP','hs crp c reactive protein']];
+['CRP','hs crp c reactive protein'],
+/* Add more LabCorp specific generic terms for better reasoning */
+['Albumin','albumin'],
+['ALT','alt alanine aminotransferase|sgpt'],
+['AST','ast aspartate aminotransferase|sgot'],
+['Alk Phos','alk phos alkaline phosphatase'],
+['GGT','ggt gamma glutamyl transferase'],
+['Calcium','calcium'],
+['Phosphorus','phosphorus'],
+['Magnesium','magnesium'],
+['Sodium','sodium'],
+['Potassium','potassium'],
+['Chloride','chloride'],
+['CO2','co2 total carbon dioxide|bicarbonate'],
+['Uric Acid','uric acid'],
+['Total Protein','total protein'],
+['Protein','protein'],
+['Amylase','amylase'],
+['Lipase','lipase'],
+['ANB','anb alkaline phosphatase|alk phos'],
+['TIBC','tbc iron binding capacity'],
+['TRAP','trap total iron binding'],
+['Cortisol','cortisol'],
+['Testosterone-Free','testosterone free'],
+['Estradiol-Free','estradiol free'],
+['DHEA-S','dhea dhea-s dehydroepiandrosterone sulfate']];
 const LFCR=LFC.map(c=>new RegExp('^(?:'+c[1]+')$')),
 LFG=[16,34,54,63],
 /* Enhanced unit conversion mapping */
 LFUN={'LDL Cholesterol':'mg/dl|mmol/l','HDL Cholesterol':'mg/dl|mmol/l','Total Cholesterol':'mg/dl|mmol/l',Triglycerides:'mg/dl|mmol/l',Glucose:'mg/dl|mmol/l',Creatinine:'mg/dl|umol/l','Total T3':'ng/dl|nmol/l','Free T3':'pg/ml|pmol/l','Total T4':'ug/dl|nmol/l','Free T4':'ng/dl|pmol/l'};
+/* Build labAll from LABB + LFC - includes key columns for matching */
+const labAll=()=>{const L=[];LFC.forEach(([k,nm])=>{L.push([k,nm,'',LFU(nm),nm])});LABB.forEach(([k,nm,units,mult,name])=>{L.push([k,nm,units,mult,name])});return L};
 /* Which lab a name belongs to - Enhanced with LabCorp patterns */
 function labFileName(name){const n=LFClean(name).toLowerCase().replace(/ 0\d$/,'').replace(/^[^a-z0-9]+/,'').replace(/[:.\s]+$/,'');if(!n||n.length>60)return null;
  /* Check if it looks like a test result with a number */
