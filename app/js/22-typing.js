@@ -222,10 +222,10 @@ function snParse(raw,now){now=now||Date.now();const t=String(raw||''),x=t.trim()
 /* ---------- the header: greeting, then the question in the same type, then the cursor and one quiet suggestion ---------- */
 const snEnt='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v5H3.5M7 4.5L3.5 8 7 11.5"/></svg>',snTick='<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="#2f6bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l3 3 6-7"/></svg>',
 snHi=()=>{const h=new Date().getHours();return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening'},snCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let SNG=false,SNGO=null;
+let SNGO=null;
 const snHead=()=>{const n=S.profile&&S.profile.name?esc(S.profile.name):'';return `<div class="aq1"><h1>${snHi()}${n?', '+n:''}.</h1><button type="button" class="btn ghost" data-act="cust">${ic('cust',15)} ${ed?'Done':'Customize'}</button></div>`};
 // Keep one action panel across page changes so the preview and Undo survive renders.
-document.body.insertAdjacentHTML('beforeend', `<form class="sn aq" id="sn" popover="auto" aria-label="Quick action" autocomplete="off"><div class="snl"><label class="aqq" for="snq">Quick action</label><div class="snb"><div class="snm" aria-hidden="true"></div><input id="snq" autofocus name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div><button class="btn sng" type="submit" hidden></button></div><svg class="snv" aria-hidden="true"><path/><path class="fl" pathLength="1"/><circle r="6"/></svg><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div></div></form>`);
+document.body.insertAdjacentHTML('beforeend', `<form class="sn aq" id="sn" popover="auto" aria-label="Quick action" autocomplete="off"><div class="snl"><label class="aqq" for="snq">Quick action</label><div class="snb"><div class="snm" aria-hidden="true"></div><input id="snq" autofocus name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div></div><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div><button class="btn sng" type="submit" hidden></button></div></form>`);
 const actionPanel = document.getElementById('sn');
 actionPanel.addEventListener('toggle', () => {
   if (!actionPanel.matches(':popover-open')) return;
@@ -247,18 +247,21 @@ function snUnder(r){const bt=(o,i)=>`<button type="button" class="btn ghost" dat
  if(r.k=='go')return `<span>Opens <b>${esc(r.to)}</b></span>`;
  return `<span>${['wait','do','undo','set','many'].includes(r.k)?'':(snNm[r.k]||'')+' '}${r.say}</span>`+or}
 const snLabel=r=>!r||r.ask||!r.to?'':r.k=='ans'||r.k=='do'||r.k=='undo'||r.k=='many'?r.to:r.k=='trip'||r.k=='go'?'Open':r.early?'Log Early':r.cf?'Log Again':r.k=='acct'?'Update':r.fix!=null?'Yes, Save':'Save';
-function snPaint(){const f=snQ('#sn');if(!f)return;const q=f.elements.snq,mi=snQ('.snm',f),s=snQ('.aqs',f),g=snQ('.sng',f),v=SNT,has=!!v.length,r=v.trim()?SNR:null;if(q.value!==v)q.value=v;if(!has)SNG=false;let h='';
+function snPaint(){const f=snQ('#sn');if(!f)return;const q=f.elements.snq,mi=snQ('.snm',f),s=snQ('.aqs',f),g=snQ('.sng',f),v=SNT,has=!!v.length,r=v.trim()?SNR:null;if(q.value!==v)q.value=v;let h='';
  if(!has)h=`<span class="gh">${esc(snTip())}</span>`;else{let c=0;(r&&r.mark||[]).forEach(([a,b,k])=>{a=Math.max(a,c);b=Math.min(b,v.length);if(b<=a)return;h+=esc(v.slice(c,a))+`<span class="pl ${k}">${esc(v.slice(a,b))}</span>`;c=b});h+=esc(v.slice(c))}
  if(mi._h!==h){mi.innerHTML=h;mi._h=h}
- const z=SNGO?`<span>${SNGO.words}</span>`:r?snUnder(r):has&&v.trim()?s._h||'':SND?`<span class="ok">${snTick}Saved <b>${(SND.n||[SND.txt]).map(esc).join(', ').replace(/, ([^,]*)$/,' and $1')}</b></span>${snLnk('Undo','data-snu')}`:`<span>→ Use example · Enter to run · Esc to clear or close</span>`;if(s._h!==z){s.innerHTML=z;s._h=z}
+ const z=SNGO?`<span>${SNGO.words}</span>`:r?snUnder(r):has&&v.trim()?s._h||'':SND?`<span class="ok">${snTick}Saved <b>${(SND.n||[SND.txt]).map(esc).join(', ').replace(/, ([^,]*)$/,' and $1')}</b></span>${snLnk('Undo','data-snu')}`:`<span>→ Use example · Enter to confirm · Esc to close</span>`;if(s._h!==z){s.innerHTML=z;s._h=z}
  const t=SNGO?'':snLabel(r),b=t?esc(t)+' '+snEnt:'';g.hidden=!t;if(t&&g._h!==b){g.innerHTML=b;g._h=b}f.classList.toggle('go',!!SNGO);snFit(f)}
-/* room for his words: the question stays while they fit beside it, then gives way until the line is empty again. Only then does the type get smaller, and last of all it scrolls */
-function snFit(f){f=f||snQ('#sn');if(!f)return;const l=snQ('.snl',f),b=snQ('.snb',f),qq=snQ('.aqq',f),mi=snQ('.snm',f),q=f.elements.snq,g=snQ('.sng',f),pa=snQ('.snv path',f),fl=snQ('.snv .fl',f),ci=snQ('.snv circle',f),s=snQ('.aqs',f),x0=b.getBoundingClientRect().left,has=!!SNT.length,was=qq.classList.contains('away');let ok=false;
- for(const[z,away]of has?(SNG?[[30,1],[26,1],[23,1],[20,1]]:[[30,0],[30,1],[26,1],[23,1],[20,1]]):[[30,0]]){l.style.fontSize=z+'px';qq.classList.toggle('away',!!away);if(mi.scrollWidth<=b.clientWidth-(has?26:6)){ok=true;break}}
- const away=qq.classList.contains('away');if(has&&away)SNG=true;if(!has&&!ok){/* a suggestion that does not fit is skipped, so the type never changes size on its own */const T=snTips();for(let n=0;n<T.length&&mi.scrollWidth>b.clientWidth-6;n++){SNI++;mi.innerHTML=`<span class="gh">${esc(snTip())}</span>`;mi._h=mi.innerHTML}}
- f.classList.toggle('tight',!has&&mi.scrollWidth>b.clientWidth-6);if(away!=was&&f._r&&!snCalm())b.animate([{transform:`translateX(${x0-b.getBoundingClientRect().left}px)`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.3,1)'});f._r=1;
- if(!ok&&has&&q.selectionEnd==SNT.length)q.scrollLeft=q.scrollWidth;mi.style.transform=ok||!has?'':`translateX(${-q.scrollLeft}px)`;s.classList.remove('over');s.classList.toggle('over',s.scrollWidth>s.clientWidth+1);
- const F=f.getBoundingClientRect(),L=l.getBoundingClientRect(),R=document.createRange();R.selectNodeContents(mi);const y=Math.round(L.top-F.top+L.height/2)+.5,B=b.getBoundingClientRect(),x=Math.min(b.offsetLeft+R.getBoundingClientRect().right-mi.getBoundingClientRect().left+8,b.offsetLeft+B.width)+16,X=g.hidden?F.width-8:g.offsetLeft-2,on=X-x>24,d=on?`M${x} ${y}H${X-(g.hidden?6:0)}`:'';pa.setAttribute('d',d);fl.setAttribute('d',d);ci.style.display=on&&g.hidden?'':'none';ci.setAttribute('cx',X);ci.setAttribute('cy',y)}
+// Anchor the field above the profile, even when the sidebar width changes.
+function snFit(f=actionPanel){
+  if(!f.matches(':popover-open'))return;
+  const anchor=document.querySelector('#side .quick-action');
+  const bottom=anchor&&!document.body.classList.contains('nosb')
+    ? innerHeight-anchor.getBoundingClientRect().bottom : 16;
+  f.style.bottom=Math.max(12,bottom)+'px';
+  const q=f.elements.snq;
+  snQ('.snm',f).style.transform='translateX('+(-q.scrollLeft)+'px)';
+}
 function snRead(){clearTimeout(SNH);SNR=SNT.trim()?snParse(SNT):null;snPaint()}
 /* forget everything typed, for example when the app locks */
 function snClear(){actionPanel.hidePopover();if(SNGO)clearTimeout(SNGO.t);SNGO=null;SNT='';SNR=null;SND=null;SNU.length=0;snStop();if(snQ('#sn'))snPaint()}
@@ -279,4 +282,4 @@ document.addEventListener('keydown',e=>{if(e.target.id=='snq'&&(e.key=='ArrowRig
 /* the date box in Add Holding */
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('form[data-f=hold]');if(f&&!f._pk&&e.target.closest('[data-pk]')){f._pk=1;pkWire(f)}},true);
 addEventListener('resize',()=>snFit());
-setInterval(()=>{const f=snQ('#sn');if(!f||!f.matches(':popover-open')||SNT||SND||SNGO||document.hidden)return;SNI++;const g=snQ('.gh',f),n=()=>{if(!SNT)snPaint()};if(g&&!snCalm())g.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'}).onfinish=n;else n()},6000);
+
