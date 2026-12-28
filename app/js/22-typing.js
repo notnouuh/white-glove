@@ -225,8 +225,10 @@ snHi=()=>{const h=new Date().getHours();return h>=5&&h<12?'Good morning':h>=12&&
 let SNGO=null;
 const snHead=()=>{const n=S.profile&&S.profile.name?esc(S.profile.name):'';return `<div class="aq1"><h1>${snHi()}${n?', '+n:''}.</h1><button type="button" class="btn ghost" data-act="cust">${ic('cust',15)} ${ed?'Done':'Customize'}</button></div>`};
 // Keep one action panel across page changes so the preview and Undo survive renders.
-document.body.insertAdjacentHTML('beforeend', `<form class="sn aq" id="sn" popover="auto" aria-label="Quick action" autocomplete="off"><div class="snl"><label class="aqq" for="snq">Quick action</label><div class="snb"><div class="snm" aria-hidden="true"></div><input id="snq" autofocus name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div></div><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div><button class="btn sng" type="submit" hidden></button></div></form>`);
+document.body.insertAdjacentHTML('beforeend', `<form class="sn aq" id="sn" popover="auto" aria-label="Quick action" autocomplete="off"><div class="snl"><label class="aqq" for="snq">Quick action</label><div class="snb"><input id="snq" placeholder="Type an action…" autofocus name="snq" maxlength="240" spellcheck="false" aria-describedby="aqs" value="${esc(SNT)}"></div></div><div class="aqw"><div class="aqs" id="aqs" aria-live="polite"></div><button class="btn sng" type="submit" hidden></button></div></form>`);
 const actionPanel = document.getElementById('sn');
+new ResizeObserver(() => snFit()).observe(document.getElementById('side'));
+new ResizeObserver(() => snFit()).observe(actionPanel);
 actionPanel.addEventListener('toggle', () => {
   if (!actionPanel.matches(':popover-open')) return;
   if (lfLocked()) { actionPanel.hidePopover(); return; }
@@ -244,23 +246,28 @@ function snUnder(r){const bt=(o,i)=>`<button type="button" class="btn ghost" dat
  if(r.k=='acct'&&r.big)return `<span><b>${esc(r.row)}</b><b class="big">${r.big}</b>${r.sub||''}</span>`+or;
  if(r.ask)return `<span class="q">${r.say}</span>`+r.alt.map(bt).join('');
  if(r.fix!=null)return `<span>Did you mean <b>${r.fix}?</b>${r.say}</span>`+or;
+ if(r.k=='cal'&&r.say.startsWith('<b>'))return `<span class="event-preview">${r.say.replace('</b>', '</b>Calendar · ')}</span>`+or;
  if(r.k=='go')return `<span>Opens <b>${esc(r.to)}</b></span>`;
  return `<span>${['wait','do','undo','set','many'].includes(r.k)?'':(snNm[r.k]||'')+' '}${r.say}</span>`+or}
 const snLabel=r=>!r||r.ask||!r.to?'':r.k=='ans'||r.k=='do'||r.k=='undo'||r.k=='many'?r.to:r.k=='trip'||r.k=='go'?'Open':r.early?'Log Early':r.cf?'Log Again':r.k=='acct'?'Update':r.fix!=null?'Yes, Save':'Save';
-function snPaint(){const f=snQ('#sn');if(!f)return;const q=f.elements.snq,mi=snQ('.snm',f),s=snQ('.aqs',f),g=snQ('.sng',f),v=SNT,has=!!v.length,r=v.trim()?SNR:null;if(q.value!==v)q.value=v;let h='';
- if(!has)h=`<span class="gh">${esc(snTip())}</span>`;else{let c=0;(r&&r.mark||[]).forEach(([a,b,k])=>{a=Math.max(a,c);b=Math.min(b,v.length);if(b<=a)return;h+=esc(v.slice(c,a))+`<span class="pl ${k}">${esc(v.slice(a,b))}</span>`;c=b});h+=esc(v.slice(c))}
- if(mi._h!==h){mi.innerHTML=h;mi._h=h}
- const z=SNGO?`<span>${SNGO.words}</span>`:r?snUnder(r):has&&v.trim()?s._h||'':SND?`<span class="ok">${snTick}Saved <b>${(SND.n||[SND.txt]).map(esc).join(', ').replace(/, ([^,]*)$/,' and $1')}</b></span>${snLnk('Undo','data-snu')}`:`<span>→ Use example · Enter to confirm · Esc to close</span>`;if(s._h!==z){s.innerHTML=z;s._h=z}
- const t=SNGO?'':snLabel(r),b=t?esc(t)+' '+snEnt:'';g.hidden=!t;if(t&&g._h!==b){g.innerHTML=b;g._h=b}f.classList.toggle('go',!!SNGO);snFit(f)}
+function snPaint(){
+ const f=actionPanel,q=f.elements.snq,s=snQ('.aqs',f),g=snQ('.sng',f),r=SNT.trim()?SNR:null;
+ if(q.value!==SNT)q.value=SNT;
+ q.placeholder=snTip()||'Type an action…';
+ const z=SNGO?`<span>${SNGO.words}</span>`:r?snUnder(r):SND?`<span class="ok">${snTick}Saved <b>${(SND.n||[SND.txt]).map(esc).join(', ').replace(/, ([^,]*)$/,' and $1')}</b></span>${snLnk('Undo','data-snu')}`:'';if(s._h!==z){s.innerHTML=z;s._h=z}
+ const t=SNGO?'':snLabel(r),b=t?esc(t)+' '+snEnt:'';g.hidden=!t;snQ('.aqw',f).hidden=!z&&!t;if(t&&g._h!==b){g.innerHTML=b;g._h=b}f.classList.toggle('go',!!SNGO);snFit(f)}
 // Anchor the field above the profile, even when the sidebar width changes.
 function snFit(f=actionPanel){
   if(!f.matches(':popover-open'))return;
   const anchor=document.querySelector('#side .quick-action');
-  const bottom=anchor&&!document.body.classList.contains('nosb')
-    ? innerHeight-anchor.getBoundingClientRect().bottom : 16;
-  f.style.bottom=Math.max(12,bottom)+'px';
-  const q=f.elements.snq;
-  snQ('.snm',f).style.transform='translateX('+(-q.scrollLeft)+'px)';
+  const box=anchor?.getBoundingClientRect();
+  const visible=box?.width>0&&!document.body.classList.contains('nosb');
+  f.style.width=(visible?box.width:236)+'px';
+  f.style.left=(visible?box.left:12)+'px';
+  f.style.bottom=(visible?innerHeight-box.bottom:16)+'px';
+  // Reserve space above the field so a long preview never covers the last menu item.
+  const extra=Math.max(0,f.offsetHeight-42);
+  document.getElementById('side').style.setProperty('--preview-space',extra+'px');
 }
 function snRead(){clearTimeout(SNH);SNR=SNT.trim()?snParse(SNT):null;snPaint()}
 /* forget everything typed, for example when the app locks */
@@ -273,7 +280,7 @@ function snTrip(o){if(SNGO||lfLocked())return;const g=snGrp(o.pg);if(snLkd(o.pg)
 function snUndo(){const d=SND||SNU[SNU.length-1];if(!d)return;const i=SNU.indexOf(d);if(i>=0)SNU.splice(i,1);SND=null;SNT='';SNR=null;snStop();snPaint();const ok=d.undo();if(ok===false){if(d.flies)save();render();toast(d.flies?'Part of that was changed since, so only the rest was undone':'That was changed since, or is locked, so nothing was undone');return}save();render();toast('Undone')}
 function snSave(o){if(!o||SNGO||lfLocked())return;if(o.k=='undo'){snUndo();return}if(o.k=='trip'){snTrip(o);return}if(o.nav&&!o.run){snTrip({pg:o.nav,name:snPg(o.nav)});return}
  if(o.fn){if(!(o.keep||o.k=='ans')){SNT='';SNR=null;SND=null;actionPanel.hidePopover();render()}o.fn();return}if(!o.run)return;
- const f=snQ('#sn'),g=f&&snQ('.sng',f),from=(f&&snQ('.snm .pl',f)||g&&!g.hidden&&g||f&&snQ('.aqs',f)||document.body).getBoundingClientRect(),go2=()=>{const d=o.run();if(!d){if(snLkd('fin'))toast('Finances is locked. Unlock it first');snRead();return}if(typeof o.keep=='string'){S.sncard=(S.sncard||[]).concat(o.keep)}SNT='';SNR=null;SND=d;SNI++;SNU.push(d);if(SNU.length>50)SNU.shift();save();render();snPaint();const q=snQ('#snq');if(q)q.focus({preventScroll:true});snFly(from,d);d.t=setTimeout(()=>{if(SND===d){SND=null;snPaint()}},12000)};
+ const f=snQ('#sn'),g=f&&snQ('.sng',f),from=(f&&g&&!g.hidden&&g||f&&snQ('.aqs',f)||document.body).getBoundingClientRect(),go2=()=>{const d=o.run();if(!d){if(snLkd('fin'))toast('Finances is locked. Unlock it first');snRead();return}if(typeof o.keep=='string'){S.sncard=(S.sncard||[]).concat(o.keep)}SNT='';SNR=null;SND=d;SNI++;SNU.push(d);if(SNU.length>50)SNU.shift();save();render();snPaint();const q=snQ('#snq');if(q)q.focus({preventScroll:true});snFly(from,d);d.t=setTimeout(()=>{if(SND===d){SND=null;snPaint()}},12000)};
  if(o.cf)confirmSheet(o.cf[0],o.cf[1],o.cf[2],go2);else go2()}
 const snPut=t=>{SNT=t;SND=null;const q=snQ('#snq');if(!q)return;q.value=t;q.focus();q.setSelectionRange(t.length,t.length);snRead()};
 document.addEventListener('click',e=>{if(!e.target.closest||!snQ('#sn'))return;const a=e.target.closest('[data-snx]');if(a){snPut(a.dataset.snx);return}if(e.target.closest('.aq .snl')&&!e.target.closest('button'))snQ('#snq').focus()});
