@@ -8,16 +8,6 @@ const sv=f.querySelector('.sv'),req=f.querySelector('input[required],textarea[re
 const upd=()=>{const ok=f.checkValidity();sv.disabled=!ok;if(ok||!touched){hint.hidden=true;return}const bad=f.querySelector(':invalid');if(!bad){hint.hidden=true;return}const nm=(bad.closest('.hr')&&bad.closest('.hr').querySelector('label')||{}).textContent||bad.placeholder||'this field';hint.textContent=bad.validity.valueMissing?'Fill in '+nm.toLowerCase()+' to continue.':bad.validity.rangeUnderflow?'That is too low.':bad.validity.rangeOverflow?'That is too high.':bad.validationMessage;hint.hidden=false};
 f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change',upd);upd()}
 
-/* ---------- patch notes: shown once, the first time you unlock after an update ---------- */
-const PATCH={title:'Patch notes',items:[
-'Labs: upload a report and it reads every blood test in it. Tap the ones you want on your Labs page. The rest are saved too, just not shown',
-'It asks only when a number in the report is unclear, and remembers your picks for next time',
-'The pencil on Labs changes what is shown. You can also type \u201cshow ldl on labs\u201d on Overview']};
-async function whatsNew(){const v=(UV&&UV.version)||(await wg.updGet().catch(()=>({}))).version;if(!v)return;let seen=null;try{seen=localStorage.getItem('wg.seen')}catch(e){}
-try{localStorage.setItem('wg.seen',v)}catch(e){}
-if(seen===null||seen===v)return;
-const R=sheet('pnote',`<form class="hsh hx"><div class="hb"><span></span><b>${esc(PATCH.title)}</b><button class="sv" type="button" data-c>Done</button></div><div style="padding:6px 22px 20px"><div class="sm" style="margin-bottom:10px">Updated to version ${esc(v)}</div><ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.4">${PATCH.items.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div></form>`)}
-
 /* ---------- window button colours ---------- */
 /* window buttons (minimise/close) follow the page colour, including the dimmed backdrop behind pop-ups */
 let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out)'),b=document.body.classList.contains('frost')?[235,213,248]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
