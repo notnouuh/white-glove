@@ -5,13 +5,8 @@ const nwGroups=()=>{const nm=n=>String(n||'').replace(/^individual\s+(?=\S)/i,''
  few=L=>{L=L.filter(x=>x[1]>=.5).sort((a,b)=>b[1]-a[1]);const T=sumA(L,x=>x[1]);if(L.length>3)L=L.slice(0,2).concat([['Other',sumA(L.slice(2),x=>x[1])]]);let left=100;return L.length<2?[]:L.map((x,i)=>{const p=i==L.length-1?left:Math.round(x[1]/T*100);left-=p;return[x[0],p]})},
  I=(S.acl||[]).map(a=>[nm(a.name),portVal(S.hold.filter(x=>acctOf(x)==String(a.id)))]),rest=NW.inv-sumA(I,x=>x[1]),C=k=>A.filter(a=>(a.k=='debt')==k).map(a=>[nm(a.name),accBal(a)]);if(rest>=1)I.push(['Other',rest]);
  const G=[['All','Net Worth',NW.tot,[]],['Investments','Investments',NW.inv,few(I)],['Savings','Savings',NW.cash,few(C(false))]];if(NW.debt>0)G.push(['Debts','Debts',NW.debt,few(C(true))]);return G};
-const nwTile=(()=>{let el=null,box=null,cur=0,open=false,G=[],W=1,on=false,last=0,t=8,cw=0,ch=0,px=null;const g=[1.05,.12];let P=.8;
-const E='cubic-bezier(.22,1,.36,1)',still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,q=s=>el.querySelector(s),
-usd0=n=>{n=Math.round(n);return (n<0?'\u2212$':'$')+Math.abs(n).toLocaleString('en-US')},
-/* where the light rests for each view, and its size */
-SPOT=[[1.02,.10,.84],[.92,.02,.82],[1.06,.24,.74],[1.0,.32,.70]],
-PAL='262421 726d66 423f3b 5c5852 aea79c ece6dc'.split(' ').flatMap(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255));
-const SH=`precision highp float;uniform vec2 R,G;uniform float T,D,W,P;uniform vec3 C[6];
+/* the moving surface, shared with the cards */
+const nwSH=`precision highp float;uniform vec2 R,G;uniform float T,D,W,P;uniform vec3 C[6];
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float S(float a,float b,float x){return smoothstep(a,b,x);}
 /* the whole surface is bent by the same slow current, so light, shade and body all travel together */
@@ -27,9 +22,15 @@ void main(){vec2 f=gl_FragCoord.xy;vec2 p=vec2(f.x,R.y-f.y)/R;vec3 c=vec3(0);
  for(int i=0;i<16;i++){float k=float(i),r=sqrt((k+.5)/16.)*.085,a=k*2.39996;c+=pic(p+r*vec2(cos(a)*R.y/R.x,sin(a)));}c/=16.;
  float d=length((p-vec2(.28,.16))*vec2(R.x/R.y,1.));c+=C[4]*.10*exp(-pow((d-W*2.6)/.45,2.))*(1.-W)*S(0.,.12,W);
  vec2 q=floor(f/D);float n=h(q)+h(q+71.7)-1.;c+=n*mix(.055,.035,dot(c,vec3(.3,.6,.1)));gl_FragColor=vec4(c,1.);}`;
+const nwTile=(()=>{let el=null,box=null,cur=0,open=false,G=[],W=1,on=false,last=0,t=8,cw=0,ch=0,px=null;const g=[1.05,.12];let P=.8;
+const E='cubic-bezier(.22,1,.36,1)',still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,q=s=>el.querySelector(s),
+usd0=n=>{n=Math.round(n);return (n<0?'\u2212$':'$')+Math.abs(n).toLocaleString('en-US')},
+/* where the light rests for each view, and its size */
+SPOT=[[1.02,.10,.84],[.92,.02,.82],[1.06,.24,.74],[1.0,.32,.70]],
+PAL='262421 726d66 423f3b 5c5852 aea79c ece6dc'.split(' ').flatMap(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255));
 let gl=null,U={},cv=null;
 const glOn=()=>{cv=q('canvas');gl=cv.getContext('webgl',{antialias:false,alpha:false});if(!gl){cv.remove();cv=null;return}
- const pr=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,SH]]){const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(pr,o)}
+ const pr=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,nwSH]]){const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(pr,o)}
  gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();gl=cv=null;return}gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(const n of['R','G','T','D','W','P','C'])U[n]=gl.getUniformLocation(pr,n);gl.uniform3fv(U.C,PAL);
  /* the graphics card can drop a page's drawing (sleep, driver update): start a fresh canvas when that happens */
  cv.addEventListener('webglcontextlost',()=>{if(!cv)return;const n=document.createElement('canvas');n.setAttribute('aria-hidden','true');cv.replaceWith(n);gl=cv=null;setTimeout(()=>{if(el&&!cv)glOn()},1500)},{once:true})};
