@@ -281,26 +281,61 @@ main .wrap,main form.fm{background:#fff}
 .row.owe{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:20px;padding:12px 16px!important;margin:0;cursor:pointer}.row.owe:hover{background:var(--hover)}.row.owe b{font-weight:600}
 @media(prefers-reduced-motion:reduce){.aq.go .fl{transition:none}}
 
-/* Net Worth tile: canvas at the back, everything else above it */
-.nwb.nwt{background:linear-gradient(115deg,#2563f5 20%,#2a3fd6 55%,#2f9df5)!important;border:0!important}
-.nwt{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;padding:13px 17px!important;height:144px;display:flex;flex-direction:column}
-.nwt-g{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.nwt-h{display:flex;align-items:center;gap:4px;height:28px}.nwt-h .wt{margin:0;white-space:nowrap}
-/* the switch: a solid tab slides across, carrying a dark copy of the labels that moves the opposite way, so each word changes color exactly where the tab covers it */
-.nwt{--w:40px;--x:0}.nwt[data-per=y]{--x:1}.nwt[data-per=a]{--x:2}
-.nwt-p{position:relative;margin-left:auto;display:grid;grid-template-columns:repeat(3,var(--w));height:28px;padding:3px;box-sizing:border-box;border-radius:9px;background:#0a237a52}
-.nwt-p button,.nwt-t span{all:unset;text-align:center;font-size:12px;font-weight:500;line-height:22px;cursor:pointer;border-radius:6px}.nwt-p button:focus-visible{outline:2px solid #fff}
-.nwt-t{position:absolute;left:3px;top:3px;width:var(--w);height:22px;border-radius:6px;overflow:hidden;background:#fff;pointer-events:none;transform:translateX(calc(var(--w)*var(--x)))}
-.nwt-t div{display:grid;grid-template-columns:repeat(3,var(--w));transform:translateX(calc(var(--w)*var(--x)*-1))}.nwt-t span{color:#16309a!important}
-.nwt-t,.nwt-t div{transition:transform .38s cubic-bezier(.3,.9,.25,1)}
-.nwt-v{font:400 46px/54px var(--serif);margin-top:4px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
-.nwt-c{position:relative;height:26px;margin-top:auto}.nwt-c>div{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transform:translateY(6px);filter:blur(3px);transition:visibility .3s,opacity .24s,filter .24s,transform .34s cubic-bezier(.22,1,.36,1)}
-.nwt[data-per=m] [data-k=m],.nwt[data-per=y] [data-k=y],.nwt[data-per=a] [data-k=a]{opacity:1;visibility:visible;transform:none;filter:none}
-.nwt-r{all:unset;box-sizing:border-box;display:grid;height:26px;padding:0 10px;border-radius:8px;background:#0a237a52;font-size:13px;font-weight:600;line-height:26px;white-space:nowrap;transition:background .2s}span.nwt-r{font-weight:500}
-button.nwt-r{cursor:pointer}button.nwt-r:hover{background:#0a237a7a}button.nwt-r:focus-visible{outline:2px solid #fff}
-/* percent and dollars share one spot; the pill is as wide as the one showing */
-.nwt-r i{grid-area:1/1;font-style:normal;font-variant-numeric:tabular-nums;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s,filter .24s}
-.nwt[data-unit=pct] [data-u=usd]{width:0;transform:translateY(7px);opacity:0;filter:blur(3px)}.nwt[data-unit=usd] [data-u=pct]{width:0;transform:translateY(-7px);opacity:0;filter:blur(3px)}
-@container (max-width:270px){.nwt-v{font-size:38px}.nwt-p,.nwt-t{--w:34px}}
-@container (max-width:215px){.nwt-v{font-size:32px}.nwt-h .geye{display:none}}
-@media (prefers-reduced-motion:reduce){.nwt *{transition:none!important}}
+/* ---------- Finance Overview: Net Worth, High Yield Savings, Credit Cards ---------- */
+.fxw{container-type:inline-size;margin-bottom:18px}.fxr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:13px}
+@container (max-width:760px){.fxr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:where(.fxr) :where(button){all:unset;box-sizing:border-box;cursor:pointer}.fxr :focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
+.fx-t{position:relative;height:184px;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+.fx-h{display:flex;align-items:center;justify-content:space-between;height:26px;font-size:13px;font-weight:500;white-space:nowrap}
+.fx-v{font:400 40px/44px var(--serif);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}.fx-v small{font-size:inherit;opacity:.45}
+.fx-roll{display:inline-flex;height:1.1em;overflow:hidden;vertical-align:top}.fx-roll i{font-style:normal;flex:none;display:block;transition:transform .8s cubic-bezier(.2,.9,.2,1)}.fx-roll b{font-weight:inherit;display:block;height:1.1em;line-height:1.1em}
+/* net worth */
+.fx-nwt{color:#fff;background:linear-gradient(115deg,#2563f5 20%,#2a3fd6 55%,#2f9df5)}.fx-g{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.fx-nwt .fx-v{margin-top:auto}.fx-gain{display:flex;align-items:center;gap:7px;height:20px;margin-top:6px;font-size:13px;font-weight:600;align-self:flex-start}.fx-gain svg{width:18px;height:18px}.fx-gain span{font-weight:400;opacity:.85}
+/* wallet */
+.fx-w{position:relative;height:184px;perspective:900px}
+.fx-c{position:absolute;inset:9px 0 0;border-radius:16px;padding:14px 18px 15px;display:flex;flex-direction:column;text-align:left;cursor:pointer;transform-origin:50% 60%;will-change:transform;box-shadow:0 10px 24px -14px #0b0c0f80;overflow:hidden}
+.fx-c:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(130px 110px at var(--mx,84%) var(--my,6%),var(--sh),transparent 100%)}
+.fx-c>*{position:relative}.fx-c1{color:#fff;--sh:#ffffff24;background:radial-gradient(90% 120% at 100% 0,#4b4e55 0,transparent 62%),linear-gradient(160deg,#26282c,#121316)}.fx-c2{color:#17181a;--sh:#ffffffb3;background:radial-gradient(90% 120% at 100% 100%,#b9bdc6 0,transparent 65%),linear-gradient(160deg,#eceef1,#d4d7dc);box-shadow:0 10px 24px -14px #0b0c0f80,inset 0 0 0 1px #ffffff80}
+.fx-c .fx-h span{font-weight:400;opacity:.65;margin-left:5px}.fx-c .fx-lb{margin-top:auto;font-size:12px;opacity:.65}.fx-c .fx-v{font-size:34px;line-height:38px}.fx-c .fx-f{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:12px;height:18px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.fx-r{width:28px;height:28px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;transition:background .2s}.fx-r:hover{background:#80808040}.fx-r svg{width:16px;height:16px;transition:transform .7s cubic-bezier(.3,.9,.25,1)}
+.fx-dots{display:flex;gap:4px}.fx-dots i{width:5px;height:5px;border-radius:3px;background:currentColor;opacity:.3;transition:width .35s cubic-bezier(.3,.9,.25,1),opacity .35s}.fx-dots i.fx-on{width:14px;opacity:.95}
+/* savings: the total, with both accounts always in view */
+.fx-sv{padding:16px 10px 10px}.fx-sv>.fx-h,.fx-sv>.fx-v{padding:0 10px}.fx-sv .fx-v{font-size:34px;line-height:38px;margin-top:1px}
+/* the menu: a slim track with one white pill. A second copy of the labels rides on the pill, so words darken exactly as it reaches them */
+@property --l{syntax:'<length>';inherits:true;initial-value:0px}@property --r{syntax:'<length>';inherits:true;initial-value:0px}
+.fx-pn{position:relative;height:32px;margin-top:12px;border-radius:16px;background:#e4e4e8;touch-action:pan-y;user-select:none;cursor:pointer;transition:--l .34s cubic-bezier(.22,1,.36,1),--r .34s cubic-bezier(.22,1,.36,1)}
+/* the edge that leads is a touch quicker than the one that follows */
+.fx-pn.fx-fw{transition-duration:.44s,.32s}.fx-pn.fx-bk{transition-duration:.32s,.44s}.fx-pn.fx-dr{transition:none}
+.fx-pn>div{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;height:32px;padding:0 3px}
+.fx-o{padding:0 11px;border-radius:13px;font-size:12px;font-weight:500;line-height:32px;white-space:nowrap;color:#6d6f76;transition:color .2s}button.fx-o:hover{color:var(--ink)}
+.fx-pn>.fx-sh{position:absolute;inset:0;padding:0;display:block;pointer-events:none;filter:drop-shadow(0 1px 1.5px #00000026)}.fx-ov{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;height:32px;padding:0 3px;background:#fff;clip-path:inset(3px var(--r) 3px var(--l) round 13px)}.fx-ov .fx-o{color:var(--ink)}
+.fx-sv{padding:16px 10px 10px}.fx-sv .fx-pn{margin-top:9px}.fx-sv>.fx-h{padding:0 8px}.fx-nr{display:flex;align-items:center;justify-content:space-between}.fx-c .fx-et{background:#80808059}.fx-c1 .fx-et i{color:#17181a}.fx-c .fx-nr .fx-r{margin-right:-6px}
+.fx-sa{width:28px;height:28px;margin-right:-6px;display:grid;place-items:center;border-radius:50%;color:#4b4e55;transition:background .2s}.fx-sa:hover{background:#0000000f}.fx-sa svg{grid-area:1/1;width:16px;height:16px;opacity:0;filter:blur(2px);transform:scale(.25);transition:opacity .25s ease-in-out,filter .25s ease-in-out,transform .25s ease-in-out}.fx-sa[data-i="1"] svg:nth-child(1),.fx-sa[data-i="2"] svg:nth-child(2){opacity:1;filter:none;transform:none}.fx-sa[data-i="0"]{pointer-events:none}
+/* the same brushed silver as the bank cards; its light rests above the chosen account */
+.fx-sv{color:#17181a;background:radial-gradient(85% 115% at 100% 100%,#b4b9c3 0,transparent 66%),radial-gradient(70% 90% at 0 0,#f1f3f5 0,transparent 60%),linear-gradient(160deg,#e6e8ec,#ced2d9);box-shadow:inset 0 0 0 1px #1b1e2414,inset 0 1px 0 1px #ffffff80,0 10px 24px -16px #0b0c0f66}
+.fx-sv:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130px 90px at var(--lx,50px) 100%,#ffffff8c,transparent);transition:--lx .6s cubic-bezier(.22,1,.36,1)}@property --lx{syntax:'<length>';inherits:true;initial-value:50px}
+.fx-sv .fx-pt{z-index:-1;--po:.12;transform:translateX(var(--dx,0));width:112%;left:-2%;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.fx-sv .fx-lb{margin-top:auto;padding:0 8px;height:17px;font-size:12px;line-height:17px;color:#54575e;font-variant-numeric:tabular-nums}.fx-sv .fx-lb span{display:inline-block}.fx-sv .fx-nr{padding:0 8px}.fx-sv .fx-v{font-size:38px;line-height:42px;margin-top:0}
+.fx-sv .fx-pn{background:#1b1e2414;box-shadow:inset 0 0 0 1px #ffffff40,inset 0 1px 2px #0000000f;margin-top:10px}.fx-sv .fx-o{color:#54575e}.fx-sv .fx-ov .fx-o{color:#17181a}
+.fx-sv .fx-et{background:#1b1e2426}.fx-sv .fx-et[aria-checked=true]{background:#1b1e24d9}.fx-sv .fx-et i{color:#17181a}.fx-sv .fx-et[aria-checked=false]{background:#1b1e2433}.fx-c .fx-et[aria-checked=false]{background:#80808059}.fx-sv .fx-et[aria-checked=false] i,.fx-c .fx-et[aria-checked=false] i{color:#5b5d63}
+/* eye switch: the thumb travels a hair past its stop and settles, stretching a little while pressed; the lids close, then the lashes draw */
+.fx-et{--s:20px;width:46px;height:26px;padding:3px;border-radius:13px;background:#ffffff57;transition:background .35s}.fx-et i{display:grid;place-items:center;width:20px;height:20px;border-radius:10px;background:#fff;color:#2440d8;translate:var(--s) 0;box-shadow:0 1px 3px #0a237a40;transition:width .2s cubic-bezier(.22,1,.36,1),translate .2s cubic-bezier(.22,1,.36,1),color .3s}.fx-et svg{width:14px;height:14px}
+.fx-et[aria-checked=false]{--s:0px;background:#0a237a4d}.fx-et[aria-checked=false] i{color:#4b5163}.fx-et:active i{width:24px}.fx-et:active[aria-checked=true] i{translate:calc(var(--s) - 4px) 0}
+.fx-et.fx-go[aria-checked=true] i{animation:on .4s cubic-bezier(.34,1.2,.64,1)}.fx-et.fx-go[aria-checked=false] i{animation:off .4s cubic-bezier(.34,1.2,.64,1)}
+@keyframes on{0%{translate:0 0;width:22px}45%{width:25px}62%{translate:21px 0;width:20px}100%{translate:20px 0;width:20px}}@keyframes off{0%{translate:18px 0;width:22px}45%{width:25px}62%{translate:-1px 0;width:20px}100%{translate:0 0;width:20px}}
+.fx-ld{transition:d .26s cubic-bezier(.5,0,.2,1) .06s}.fx-up{d:path("M2 12C2 11.6845 2.152 11.4713 2.456 11.045C3.8221 9.1294 7.3108 5 12 5C16.6892 5 20.1779 9.1294 21.544 11.045C21.848 11.4713 22 11.6845 22 12")}.fx-lo{d:path("M2 12C2 12.3155 2.152 12.5287 2.456 12.955C3.8221 14.8706 7.3108 19 12 19C16.6892 19 20.1779 14.8706 21.544 12.955C21.848 12.5287 22 12.3155 22 12")}.fx-et[aria-checked=false] .fx-ld{d:path("M2 9.5C2.1 9.7 2.25 9.95 2.456 10.25C3.82 12.2 7.31 15.6 12 15.6C16.69 15.6 20.18 12.2 21.544 10.25C21.75 9.95 21.9 9.7 22 9.5")}
+.fx-pu{transform-origin:12px 12px;transition:transform .24s cubic-bezier(.34,1.5,.64,1) .2s,opacity .12s .2s}.fx-et[aria-checked=false] .fx-pu{transform:translateY(3px) scale(0);opacity:0;transition:transform .16s ease-in,opacity .1s .08s}
+.fx-la{stroke-dasharray:1.02;stroke-dashoffset:1.03;opacity:0;transition:stroke-dashoffset .1s,opacity .1s}.fx-et[aria-checked=false] .fx-la{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .22s ease-out .26s,opacity .05s .26s}
+/* fine-line engraving: always faint, and brighter where the light falls */
+.fx-pt{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:currentColor;stroke-width:.6;transition:opacity .4s;opacity:var(--po,.16);-webkit-mask:linear-gradient(100deg,#0000 22%,#000 78%);mask:linear-gradient(100deg,#0000 22%,#000 78%)}
+.fx-pt.fx-lt{opacity:calc(var(--po,.16)*2.1);-webkit-mask:radial-gradient(120px 100px at var(--mx,84%) var(--my,6%),#000,#0000);mask:radial-gradient(120px 100px at var(--mx,84%) var(--my,6%),#000,#0000)}
+.fx-n{font-size:13px;margin-top:6px;height:20px;line-height:20px;opacity:.85}.fx-lb.bad,.fx-lb.bad *{color:#b3261e!important}
+.fx-lb button{border-radius:5px;cursor:pointer}.fx-lb button:hover{text-decoration:underline;text-underline-offset:3px}
+.fx-w.one{cursor:default}.fx-w.one .fx-c{inset:0;cursor:default}.fx-ad{position:absolute;inset:0;border-radius:16px;display:grid!important;place-content:center;justify-items:center;gap:8px;color:var(--mut);border:1.5px dashed #d3d4d8!important;font-weight:500;transition:background .2s,color .2s}.fx-ad:hover{background:#f6f6f7;color:var(--ink)}.fx-ad svg{width:20px;height:20px}
+.fx-sa.sp svg:nth-child(1),.fx-r.sp svg{animation:fxs .9s linear infinite}@keyframes fxs{to{rotate:360deg}}
+.fx-o{overflow:hidden;text-overflow:ellipsis}
+.fx-fm{display:flex;flex-direction:column;gap:8px;margin:auto 0 2px;padding:0 6px}.fx-fm>div{display:flex;gap:8px}.fx-fm input{flex:1;min-width:0;height:32px;box-sizing:border-box;padding:4px 10px;font-size:13px;background:#fff;color:var(--ink);border:0;border-radius:9px}.fx-fm [name=last4]{flex:0 0 74px}.fx-fm button{height:32px;padding:0 12px;border-radius:9px;font-weight:500;background:#1b1e24d9;color:#fff}.fx-fm button[type=button]{background:#1b1e2414;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.fxr *,.fxr *:before{transition:none!important;animation:none!important}}
+.fx-bd{flex:1;display:flex;flex-direction:column;min-height:0}.fx-bd[hidden],.fxr [hidden]{display:none!important}.fx-f em{font-style:normal}
+.fxr .fx-pn .fx-o{padding:0 9px}.fx-c2 .fx-et i{color:#17181a}
