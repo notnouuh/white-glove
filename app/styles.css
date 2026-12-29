@@ -280,7 +280,7 @@ main .wrap,main form.fm{background:#fff}
 .aq .fl{stroke:#2f6bff;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.aq.go .fl{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset var(--t,500ms) cubic-bezier(.45,0,.25,1)}.aq.go circle{fill:#2f6bff;stroke:#2f6bff;transition:fill .1s var(--t,500ms),stroke .1s var(--t,500ms)}
 .row.owe{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:20px;padding:12px 16px!important;margin:0;cursor:pointer}.row.owe:hover{background:var(--hover)}.row.owe b{font-weight:600}
 @media(prefers-reduced-motion:reduce){.aq.go .fl{transition:none}}
-/* Net Worth tile. Layers from the back: canvas, switch track, goo, then all text on top */
+/* Net Worth tile. Layers from the back: canvas, switch track, pill, then all text on top */
 .nwt{container-type:inline-size;position:relative;height:196px;min-width:0;color:#fff;user-select:none}
 .nwx{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:12px;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#262421,#5c5852 70%,#aea79c)}
 .nwx canvas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
@@ -291,19 +291,21 @@ main .wrap,main form.fm{background:#fff}
 .nwe svg{width:20px;height:20px;overflow:visible}
 .nws{stroke-dasharray:1.02;stroke-dashoffset:0;transition:stroke-dashoffset .7s cubic-bezier(.3,.7,.2,1)}.nwe[aria-pressed=true] .nws{stroke-dashoffset:1.03}
 .nwp{transform-origin:12px 12px;transform:scale(.7);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}.nwe[aria-pressed=true] .nwp{transform:none}
-.nwv{height:64px;margin-top:4px;transition:transform 1.1s cubic-bezier(.3,.7,.15,1);font:400 52px/64px var(--serif);white-space:nowrap;font-kerning:none;font-variant-numeric:lining-nums tabular-nums}
+.nwv{height:64px;margin-top:4px;transition:transform .5s cubic-bezier(.22,1,.36,1);font:400 52px/64px var(--serif);white-space:nowrap;font-kerning:none;font-variant-numeric:lining-nums tabular-nums}
 .one .nwv{transform:translateY(10px)}
 .nwa{position:relative;height:20px;margin-top:4px;font-size:12px;line-height:20px}.nwa>div{position:absolute;left:0;right:0;top:0;display:flex;gap:16px}
-.nwa span{display:flex;gap:4px;white-space:nowrap;min-width:0}.nwa i{font-style:normal;color:#fffc;overflow:hidden;text-overflow:ellipsis}.nwa b{font-weight:600}
-.nwo{display:inline-flex;height:64px;overflow:hidden;vertical-align:top}.go .nwo{-webkit-mask:linear-gradient(#0000,#000 14%,#000 86%,#0000);mask:linear-gradient(#0000,#000 14%,#000 86%,#0000)}
-.nwo i{font-style:normal;display:block;transition:transform 1.4s cubic-bezier(.3,.7,.15,1)}.nwo b{display:block;font-weight:inherit;height:64px}
+.nwa span{display:flex;gap:4px;white-space:nowrap;min-width:0}.nwa i{font-style:normal;color:#fffc;overflow:hidden;text-overflow:ellipsis}.nwa b{font-weight:600}.nwa b:empty{display:none}
+.nwk{position:relative;display:inline-block}.nwu{position:absolute;left:0;top:0;animation:nwu .16s ease-in both;animation-delay:calc(var(--i)*45ms)}.nwi{display:inline-block;animation:nwi .62s both;animation-delay:calc(var(--i)*45ms + 60ms)}
+@keyframes nwu{to{transform:translateY(-.45em) scale(.8);opacity:0}}
+@keyframes nwi{0%{transform:translateY(.5em) scale(.7);opacity:0;animation-timing-function:cubic-bezier(.3,.6,.3,1)}42%{transform:translateY(-.035em) scale(1.03);opacity:1;animation-timing-function:ease-in-out}70%{transform:translateY(.012em) scale(.995)}100%{transform:none;opacity:1}}
 .nwg{position:absolute;left:12px;right:12px;bottom:12px;height:32px;border-radius:16px;background:rgba(24,22,20,.56);z-index:2}
-.nwb1{position:absolute;left:0;top:0;width:100%;height:32px;overflow:visible;z-index:0;pointer-events:none}.nwb1 path{fill:#fff}
-.nwl,.nwd{position:absolute;left:0;top:0;width:100%;height:32px;display:flex}.nwl{z-index:2}.nwd{z-index:3;pointer-events:none;color:#262421}
-.nwl button,.nwd span{all:unset;box-sizing:border-box;flex:none;text-align:center;padding:0 8px;height:32px;font-size:13px;font-weight:500;line-height:32px;white-space:nowrap}
-.nwl button{color:#fffc;cursor:pointer;border-radius:16px;transition:color .3s}.nwl button:hover{color:#fff}
-@container (max-width:250px){.nwl button,.nwd span{font-size:11px;padding:0 1px}.nwa>div{gap:8px;font-size:11px}}
-@container (max-width:210px){.nwa{visibility:hidden}.nwt1 .nwv{transform:translateY(10px)}.nwl button,.nwd span{font-size:10px;padding:0}}
+.nwp1{position:absolute;left:0;top:4px;height:24px;border-radius:12px;background:#fff;color:#262421;overflow:hidden;z-index:3;pointer-events:none;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1)}
+.nwp1>div{position:absolute;left:0;top:-4px;height:32px;display:flex;transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.nwl{position:absolute;left:0;top:0;width:100%;height:32px;display:flex;z-index:2}
+.nwl button,.nwp1 span{all:unset;box-sizing:border-box;flex:none;text-align:center;padding:0 8px;height:32px;font-size:13px;font-weight:500;line-height:32px;white-space:nowrap}
+.nwl button{color:#fffc;cursor:pointer;border-radius:16px;transition:color .2s}.nwl button:hover{color:#fff}
+@container (max-width:250px){.nwl button,.nwp1 span{font-size:11px;padding:0 1px}.nwa>div{gap:8px;font-size:11px}}
+@container (max-width:210px){.nwa{visibility:hidden}.nwt1 .nwv{transform:translateY(10px)}.nwl button,.nwp1 span{font-size:10px;padding:0}}
 .finance-summary{container-type:inline-size;margin-bottom:18px}
 .finance-tiles{grid-template-columns:minmax(320px,1fr) 311px repeat(2,minmax(0,1fr))}
 .finance-art{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-width:0;height:196px}
