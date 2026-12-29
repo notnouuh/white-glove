@@ -294,16 +294,13 @@ main .wrap,main form.fm{background:#fff}
 .nwt-t div{display:grid;grid-template-columns:repeat(3,var(--w));transform:translateX(calc(var(--w)*var(--x)*-1))}.nwt-t span{color:#16309a!important}
 .nwt-t,.nwt-t div{transition:transform .38s cubic-bezier(.3,.9,.25,1)}
 .nwt-v{font:400 46px/54px var(--serif);margin-top:4px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
-.nwt-c{position:relative;height:30px;margin-top:auto}.nwt-c>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:visibility .3s,opacity .3s}
-.nwt[data-per=m] [data-k=m],.nwt[data-per=y] [data-k=y],.nwt[data-per=a] [data-k=a]{opacity:1;visibility:visible}
-.nwt-c{border-radius:9px;background:#0a237a52}
-.nwt-r{all:unset;box-sizing:border-box;width:100%;height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;font-size:13px;line-height:30px;white-space:nowrap;transition:background .2s}
-button.nwt-r{cursor:pointer}button.nwt-r:hover{background:#0a237a2e}button.nwt-r:focus-visible{outline:2px solid #fff}
-.nwt-r b{display:grid;justify-items:end;font-weight:600;font-variant-numeric:tabular-nums}.nwt-r i{grid-area:1/1;font-style:normal}
-/* words and values swap with a short lift and a touch of blur */
-.nwt-r i,.nwt-c .nwt-r>span,.nwt-c .nwt-r>b{transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s,filter .24s}
-.nwt[data-unit=pct] [data-u=usd],.nwt[data-per=m] [data-k]:not([data-k=m]) .nwt-r>*,.nwt[data-per=y] [data-k]:not([data-k=y]) .nwt-r>*,.nwt[data-per=a] [data-k]:not([data-k=a]) .nwt-r>*{transform:translateY(7px);opacity:0;filter:blur(3px)}
-.nwt[data-unit=usd] [data-u=pct]{transform:translateY(-7px);opacity:0;filter:blur(3px)}
+.nwt-c{position:relative;height:26px;margin-top:auto}.nwt-c>div{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transform:translateY(6px);filter:blur(3px);transition:visibility .3s,opacity .24s,filter .24s,transform .34s cubic-bezier(.22,1,.36,1)}
+.nwt[data-per=m] [data-k=m],.nwt[data-per=y] [data-k=y],.nwt[data-per=a] [data-k=a]{opacity:1;visibility:visible;transform:none;filter:none}
+.nwt-r{all:unset;box-sizing:border-box;display:grid;height:26px;padding:0 10px;border-radius:8px;background:#0a237a52;font-size:13px;font-weight:600;line-height:26px;white-space:nowrap;transition:background .2s}span.nwt-r{font-weight:500}
+button.nwt-r{cursor:pointer}button.nwt-r:hover{background:#0a237a7a}button.nwt-r:focus-visible{outline:2px solid #fff}
+/* percent and dollars share one spot; the pill is as wide as the one showing */
+.nwt-r i{grid-area:1/1;font-style:normal;font-variant-numeric:tabular-nums;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s,filter .24s}
+.nwt[data-unit=pct] [data-u=usd]{width:0;transform:translateY(7px);opacity:0;filter:blur(3px)}.nwt[data-unit=usd] [data-u=pct]{width:0;transform:translateY(-7px);opacity:0;filter:blur(3px)}
 @container (max-width:270px){.nwt-v{font-size:38px}.nwt-p,.nwt-t{--w:34px}}
 @container (max-width:215px){.nwt-v{font-size:32px}.nwt-h .geye{display:none}}
 @media (prefers-reduced-motion:reduce){.nwt *{transition:none!important}}
