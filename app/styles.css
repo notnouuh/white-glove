@@ -282,7 +282,7 @@ main .wrap,main form.fm{background:#fff}
 @media(prefers-reduced-motion:reduce){.aq.go .fl{transition:none}}
 
 /* Net Worth tile: canvas at the back, everything else above it */
-.nwb.nwt{background:linear-gradient(115deg,#2057ee 20%,#1335a8 55%,#46b2ff)!important;border:0!important}
+.nwb.nwt{background:linear-gradient(115deg,#2f6bff 30%,#1c42cc 60%,#5494ff)!important;border:0!important}
 .nwt{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;padding:13px 17px!important;height:144px;display:flex;flex-direction:column}
 .nwt-g{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .nwt-h{display:flex;align-items:center;gap:4px;height:28px}.nwt-h .wt{margin:0;white-space:nowrap}
@@ -290,7 +290,7 @@ main .wrap,main form.fm{background:#fff}
 .nwt-p i{position:absolute;left:2px;top:2px;width:40px;height:22px;border-radius:11px;background:#fff;transition:transform .42s cubic-bezier(.22,1,.36,1)}
 .nwt[data-per=y] .nwt-p i{transform:translateX(40px)}.nwt[data-per=a] .nwt-p i{transform:translateX(80px)}
 .nwt-p button{all:unset;position:relative;text-align:center;font-size:12px;font-weight:500;line-height:22px;cursor:pointer;border-radius:11px;transition:color .25s}.nwt-p button[aria-pressed=true]{color:#16309a!important}.nwt-p button:focus-visible{outline:2px solid #fff}
-.nwt-v{font:400 46px/54px var(--serif);margin-top:4px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 0 14px #0b2a9e66}
+.nwt-v{font:400 46px/54px var(--serif);margin-top:4px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
 .nwt-c{position:relative;height:26px;margin-top:auto}.nwt-c>div{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s,transform .4s cubic-bezier(.22,1,.36,1),visibility .25s}
 .nwt[data-per=m] [data-k=m],.nwt[data-per=y] [data-k=y],.nwt[data-per=a] [data-k=a]{opacity:1;visibility:visible;transform:none}
 .nwt-b,.nwt-n{all:unset;box-sizing:border-box;display:grid;height:26px;padding:0 11px;border-radius:13px;background:#ffffff38;font-size:13px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;transition:background .2s}.nwt-n{font-weight:500}
