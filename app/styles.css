@@ -282,25 +282,28 @@ main .wrap,main form.fm{background:#fff}
 @media(prefers-reduced-motion:reduce){.aq.go .fl{transition:none}}
 
 /* Net Worth tile: canvas at the back, everything else above it */
-.nwb.nwt{background:linear-gradient(115deg,#2f6bff 30%,#1c42cc 60%,#5494ff)!important;border:0!important}
+.nwb.nwt{background:linear-gradient(115deg,#2563f5 20%,#2a3fd6 55%,#2f9df5)!important;border:0!important}
 .nwt{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;padding:13px 17px!important;height:144px;display:flex;flex-direction:column}
 .nwt-g{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .nwt-h{display:flex;align-items:center;gap:4px;height:28px}.nwt-h .wt{margin:0;white-space:nowrap}
-.nwt-p{position:relative;margin-left:auto;display:grid;grid-template-columns:repeat(3,40px);height:26px;padding:2px;border-radius:13px}
-.nwt-p i{position:absolute;left:2px;top:2px;width:40px;height:22px;border-radius:11px;background:#fff;transition:transform .42s cubic-bezier(.22,1,.36,1)}
-.nwt[data-per=y] .nwt-p i{transform:translateX(40px)}.nwt[data-per=a] .nwt-p i{transform:translateX(80px)}
-.nwt-p button{all:unset;position:relative;text-align:center;font-size:12px;font-weight:500;line-height:22px;cursor:pointer;border-radius:11px;transition:color .25s}.nwt-p button[aria-pressed=true]{color:#16309a!important}.nwt-p button:focus-visible{outline:2px solid #fff}
+/* the switch: a solid tab slides across, carrying a dark copy of the labels that moves the opposite way, so each word changes color exactly where the tab covers it */
+.nwt{--w:40px;--x:0}.nwt[data-per=y]{--x:1}.nwt[data-per=a]{--x:2}
+.nwt-p{position:relative;margin-left:auto;display:grid;grid-template-columns:repeat(3,var(--w));height:28px;padding:3px;box-sizing:border-box;border-radius:9px;background:#0a237a52}
+.nwt-p button,.nwt-t span{all:unset;text-align:center;font-size:12px;font-weight:500;line-height:22px;cursor:pointer;border-radius:6px}.nwt-p button:focus-visible{outline:2px solid #fff}
+.nwt-t{position:absolute;left:3px;top:3px;width:var(--w);height:22px;border-radius:6px;overflow:hidden;background:#fff;pointer-events:none;transform:translateX(calc(var(--w)*var(--x)))}
+.nwt-t div{display:grid;grid-template-columns:repeat(3,var(--w));transform:translateX(calc(var(--w)*var(--x)*-1))}.nwt-t span{color:#16309a!important}
+.nwt-t,.nwt-t div{transition:transform .38s cubic-bezier(.3,.9,.25,1)}
 .nwt-v{font:400 46px/54px var(--serif);margin-top:4px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
-.nwt-c{position:relative;height:26px;margin-top:auto}.nwt-c>div{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s,transform .4s cubic-bezier(.22,1,.36,1),visibility .25s}
-.nwt[data-per=m] [data-k=m],.nwt[data-per=y] [data-k=y],.nwt[data-per=a] [data-k=a]{opacity:1;visibility:visible;transform:none}
-.nwt-b,.nwt-n{all:unset;box-sizing:border-box;display:grid;height:26px;padding:0 11px;border-radius:13px;position:relative;font-size:13px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;transition:background .2s}.nwt-n{font-weight:500}
-.nwt-b{cursor:pointer}.nwt-b:hover{background-color:#ffffff24}.nwt-b:focus-visible{outline:2px solid #fff}
-.nwt-b span{grid-area:1/1;text-align:center;font-variant-numeric:tabular-nums;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .25s}
-.nwt[data-unit=pct] [data-u=usd]{transform:translateY(100%);opacity:0}.nwt[data-unit=usd] [data-u=pct]{transform:translateY(-100%);opacity:0}
-/* liquid glass: nearly clear, the gradient shows through brighter, and light catches the rim at two opposite corners */
-.nwt-p,.nwt-b,.nwt-n{background:linear-gradient(180deg,#ffffff33,#ffffff14 45%,#ffffff24);-webkit-backdrop-filter:blur(3px) saturate(1.05) brightness(1.1);backdrop-filter:blur(3px) saturate(1.05) brightness(1.1);box-shadow:0 3px 10px -3px #0a237a59,0 1px 2px #0a237a24,inset 0 1px 1px #ffffff59,inset 0 -2px 5px #ffffff2b,inset 0 -7px 9px -8px #0a237a66}
-.nwt-p:after,.nwt-b:after,.nwt-n:after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(125deg,#fffffff2,#ffffff40 28%,#ffffff1a 52%,#ffffff40 76%,#ffffffcc);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.nwt-p i{box-shadow:0 1px 4px #0a237a59,inset 0 -2px 4px #2f6bff1f}
-@container (max-width:270px){.nwt-v{font-size:38px}.nwt-p{grid-template-columns:repeat(3,34px)}.nwt-p i{width:34px}.nwt[data-per=y] .nwt-p i{transform:translateX(34px)}.nwt[data-per=a] .nwt-p i{transform:translateX(68px)}}
+.nwt-c{position:relative;height:30px;margin-top:auto}.nwt-c>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:visibility .3s,opacity .3s}
+.nwt[data-per=m] [data-k=m],.nwt[data-per=y] [data-k=y],.nwt[data-per=a] [data-k=a]{opacity:1;visibility:visible}
+.nwt-c{border-radius:9px;background:#0a237a52}
+.nwt-r{all:unset;box-sizing:border-box;width:100%;height:30px;padding:0 11px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;font-size:13px;line-height:30px;white-space:nowrap;transition:background .2s}
+button.nwt-r{cursor:pointer}button.nwt-r:hover{background:#0a237a2e}button.nwt-r:focus-visible{outline:2px solid #fff}
+.nwt-r b{display:grid;justify-items:end;font-weight:600;font-variant-numeric:tabular-nums}.nwt-r i{grid-area:1/1;font-style:normal}
+/* words and values swap with a short lift and a touch of blur */
+.nwt-r i,.nwt-c .nwt-r>span,.nwt-c .nwt-r>b{transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s,filter .24s}
+.nwt[data-unit=pct] [data-u=usd],.nwt[data-per=m] [data-k]:not([data-k=m]) .nwt-r>*,.nwt[data-per=y] [data-k]:not([data-k=y]) .nwt-r>*,.nwt[data-per=a] [data-k]:not([data-k=a]) .nwt-r>*{transform:translateY(7px);opacity:0;filter:blur(3px)}
+.nwt[data-unit=usd] [data-u=pct]{transform:translateY(-7px);opacity:0;filter:blur(3px)}
+@container (max-width:270px){.nwt-v{font-size:38px}.nwt-p,.nwt-t{--w:34px}}
 @container (max-width:215px){.nwt-v{font-size:32px}.nwt-h .geye{display:none}}
 @media (prefers-reduced-motion:reduce){.nwt *{transition:none!important}}

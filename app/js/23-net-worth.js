@@ -1,15 +1,15 @@
-/* The moving surface behind the Net Worth tile: flat blues with one lighter wave on the right.
+/* The moving surface behind the Net Worth tile: royal blue into deeper blue and sky blue, with soft edges.
    render() rebuilds the page often, so this one canvas is kept and put back each time; it never restarts.
    If the graphics card is unavailable the tile keeps its plain CSS gradient. */
 const nwArt=(()=>{const SH=`precision highp float;uniform vec2 R;uniform float T;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float S(float a,float b,float x){return smoothstep(a,b,x);}
 vec3 pic(vec2 o){vec2 p=o+vec2(.035*sin(T*.21+o.y*3.),.055*sin(T*.17+o.x*2.6+1.));
- vec3 N=vec3(.110,.260,.800),B=vec3(.184,.420,1.),K=vec3(.330,.580,1.),L=vec3(.520,.730,1.);
- /* flat areas of blue with soft edges between them: no grain, no white, no shine */
- vec3 c=mix(B,N,S(.95,.15,length((p-vec2(.72+.05*sin(T*.13),.0))*vec2(1.,1.15))));
- float y0=1.05+.035*sin(T*.19)-(.60+.05*sin(T*.15+2.))*S(.42,1.05,p.x+.03*sin(T*.23))+.03*sin(p.x*5.+T*.25),u=p.y-y0;
- c=mix(c,K,S(-.09,.09,u));return mix(c,L,S(-.10,.10,u-.26-.03*sin(T*.17)));}
+ vec3 B=vec3(0.145,0.388,0.961),V=vec3(0.165,0.247,0.839),P=vec3(0.122,0.616,0.941),K=vec3(0.486,0.769,1.000),W=vec3(1.);
+ vec3 c=mix(B,V,S(.15,.85,p.x+.25*(1.-p.y)));
+ c=mix(c,P,S(.62,.05,length((p-vec2(1.0,.55+.05*sin(T*.17)))*vec2(1.,.85))));
+ c=mix(c,K,.85*S(.50,.0,length((p-vec2(.72+.06*sin(T*.2),1.1))*vec2(1.,.9))));
+ return mix(c,W,.01+.10*S(.6,1.25,p.x*.6+p.y*.65));}
 void main(){vec2 f=gl_FragCoord.xy,p=vec2(f.x,R.y-f.y)/R;vec3 c=pic(p);
  /* far too faint to see: only stops banding */gl_FragColor=vec4(c+(h(f)-.5)/255.,1.);}`;
 let cv=null,gl=null,U={},on=false,last=0,t=6,bad=false;
