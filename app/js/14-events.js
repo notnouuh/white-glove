@@ -10,6 +10,7 @@ const cx=e.target.closest&&e.target.closest('[data-calx]');if(cx){const k=cx.dat
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  {const ct=e.target.closest&&e.target.closest('[data-cht]');if(ct){S.cht=ct.dataset.cht;save();render();return}const cm=e.target.closest&&e.target.closest('[data-chm]');if(cm){S.chm=cm.dataset.chm;save();render();return}}
 if(e.target.closest&&e.target.closest('[data-cext]')){CH.ext=CH.ext!==true;render();return}
+ {const np=e.target.closest('[data-nwp]');if(np){/* changed in place, not redrawn, so the pill slides */S.nwp=np.dataset.nwp;save();const t=np.closest('.nwt');t.dataset.per=S.nwp;t.querySelectorAll('[data-nwp]').forEach(b=>b.setAttribute('aria-pressed',b==np));return}}
  const mh=e.target.closest('[data-mh]');if(mh){toggleMacro(mh.dataset.mh);render();return}
  const iv=e.target.closest('[data-inv]');if(iv){PG.inv.acct=iv.dataset.inv;go('inv');return}
  const wd=e.target.closest('[data-wdel]');if(wd){S.watch=(S.watch||[]).filter(t=>t!=wd.dataset.wdel);if(CH.sym==wd.dataset.wdel)CH.open=false;save();render();return}
