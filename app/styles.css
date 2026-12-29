@@ -306,13 +306,12 @@ main .wrap,main form.fm{background:#fff}
 .nwl button{color:#fffc;cursor:pointer;border-radius:16px;transition:color .2s}.nwl button:hover{color:#fff}
 @container (max-width:250px){.nwl button,.nwp1 span{font-size:11px;padding:0 1px}.nwa>div{gap:8px;font-size:11px}}
 @container (max-width:210px){.nwa{visibility:hidden}.nwt1 .nwv{transform:translateY(10px)}.nwl button,.nwp1 span{font-size:10px;padding:0}}
-.finance-summary{container-type:inline-size;margin-bottom:18px}
-.finance-tiles{grid-template-columns:311px repeat(2,minmax(0,1fr))}
 .finance-art{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-width:0;height:196px}
 .finance-art img{display:block;width:min(100%,311px);height:auto}
-@container (max-width:700px){.finance-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-art{grid-column:1/-1}}
 /* Top row of Finance Overview: Net Worth, My Cards, Expenses */
-.fin3{display:grid;grid-template-columns:minmax(0,1fr) min(311px,37%) minmax(0,1fr);gap:16px;height:220px;margin-bottom:16px}.fin3 .nwt{height:220px}
+.fin3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.fin2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:18px}
+.cwin{padding:18px 16px 14px}.cwin .mct{width:min(100%,311px);margin:0 auto}.cwin .ext{height:210px;margin-top:20px;border:0;border-radius:0;padding:0}.cwin [data-geye]{display:none}
 .nwp2{position:relative;display:inline-block}
 .mct{position:relative;height:220px;min-width:0;container-type:inline-size;user-select:none}
 .mcc{all:unset;box-sizing:border-box;position:absolute;left:0;bottom:0;width:100%;aspect-ratio:311/196;border-radius:12px;overflow:hidden;color:#fff;cursor:pointer;transform-origin:50% 0;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .3s,background .2s;isolation:isolate}.mcc:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
@@ -330,3 +329,4 @@ main .wrap,main form.fm{background:#fff}
 .exf{display:flex;gap:8px;align-items:center;height:36px}.exf input{flex:1;min-width:0;height:30px;box-sizing:border-box;padding:4px 10px;font-size:13px}.exf .btn{height:30px;padding:0 12px;font-size:12.5px;white-space:nowrap}
 .exr small:empty{display:none}
 @container (max-width:225px){.ext .hvp{display:none!important}.exp button{padding:0 7px;font-size:11px}.exl{font-size:10.5px}.exl b{margin-left:4px}.exl span:first-child b{display:none}}
+.fin2 h2{display:flex;align-items:center;min-height:31px}.fin2 h2+.ib{top:3px!important}.fin2 [data-geye]:not(.nwe):not(.geye),.fin2 [data-fae]{top:3px!important}
