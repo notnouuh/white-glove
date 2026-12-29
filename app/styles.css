@@ -307,7 +307,6 @@ main .wrap,main form.fm{background:#fff}
 .finance-summary{container-type:inline-size;margin-bottom:18px}
 .finance-tiles{grid-template-columns:minmax(320px,1fr) 311px repeat(2,minmax(0,1fr))}
 .finance-art{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-width:0;height:196px}
-.finance-art>div{width:min(100%,311px);aspect-ratio:311/196;position:relative;overflow:hidden;border-radius:5% / 8%}
-.finance-art img{position:absolute;inset:0 auto auto 0;display:block;width:110.03%;max-width:none;height:auto;transform:translate(-4.49%,-12.15%)}
+.finance-art img{display:block;width:min(100%,311px);height:auto}
 @container (max-width:1150px){.finance-tiles{grid-template-columns:minmax(0,1fr) 311px}}
 @container (max-width:645px){.finance-tiles{grid-template-columns:minmax(0,1fr)}}
