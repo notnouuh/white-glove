@@ -332,10 +332,13 @@ main .wrap,main form.fm{background:#fff}
 .fx-pt.fx-lt{opacity:calc(var(--po,.16)*2.1);-webkit-mask:radial-gradient(120px 100px at var(--mx,84%) var(--my,6%),#000,#0000);mask:radial-gradient(120px 100px at var(--mx,84%) var(--my,6%),#000,#0000)}
 .fx-n{font-size:13px;margin-top:6px;height:20px;line-height:20px;opacity:.85}.fx-lb.bad,.fx-lb.bad *{color:#b3261e!important}
 .fx-lb button{border-radius:5px;cursor:pointer}.fx-lb button:hover{text-decoration:underline;text-underline-offset:3px}
-.fx-w.one{cursor:default}.fx-w.one .fx-c{inset:0;cursor:default}.fx-ad{position:absolute;inset:0;border-radius:16px;display:grid!important;place-content:center;justify-items:center;gap:8px;color:var(--mut);border:1.5px dashed #d3d4d8!important;font-weight:500;transition:background .2s,color .2s}.fx-ad:hover{background:#f6f6f7;color:var(--ink)}.fx-ad svg{width:20px;height:20px}
 .fx-sa.sp svg:nth-child(1),.fx-r.sp svg{animation:fxs .9s linear infinite}@keyframes fxs{to{rotate:360deg}}
 .fx-o{overflow:hidden;text-overflow:ellipsis}
 .fx-fm{display:flex;flex-direction:column;gap:8px;margin:auto 0 2px;padding:0 6px}.fx-fm>div{display:flex;gap:8px}.fx-fm input{flex:1;min-width:0;height:32px;box-sizing:border-box;padding:4px 10px;font-size:13px;background:#fff;color:var(--ink);border:0;border-radius:9px}.fx-fm [name=last4]{flex:0 0 74px}.fx-fm button{height:32px;padding:0 12px;border-radius:9px;font-weight:500;background:#1b1e24d9;color:#fff}.fx-fm button[type=button]{background:#1b1e2414;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.fxr *,.fxr *:before{transition:none!important;animation:none!important}}
 .fx-bd{flex:1;display:flex;flex-direction:column;min-height:0}.fx-bd[hidden],.fxr [hidden]{display:none!important}.fx-f em{font-style:normal}
-.fxr .fx-pn .fx-o{padding:0 9px}.fx-c2 .fx-et i{color:#17181a}
+.fxr .fx-pn .fx-o{padding:0 9px}
+/* flat: solid surfaces, no shadows, shine, engraving or perspective */
+.fxr .fx-sv,.fxr .fx-pn,.fxr .fx-et i{box-shadow:none}.fxr .fx-sv:before{display:none}
+.fxr .fx-sv{background:#eceef1}.fxr .fx-pn{background:#dcdfe4}.fxr .fx-sh{filter:none}.fxr .fx-sv .fx-et[aria-checked=true]{background:#1f2125}.fxr .fx-sv .fx-et[aria-checked=false]{background:#c6cad1}
+.fx-ph{height:184px;box-sizing:border-box;border:1.5px dashed #cfd1d6;border-radius:16px;display:grid;place-items:center;font-weight:500;color:var(--mut)}
