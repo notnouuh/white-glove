@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('wg', {
   wxGet: (a, b) => ipcRenderer.invoke('wx:get', a, b),
   pxChart: (s, r) => ipcRenderer.invoke('px:chart', s, r),
   pxInfo: s => ipcRenderer.invoke('px:info', s),
+  winLock: on => ipcRenderer.invoke('win:lock', on),
   ovl: c => ipcRenderer.invoke('win:ovl', c),
   pxFut: l => ipcRenderer.invoke('px:fut', l),
   pxDiv: s => ipcRenderer.invoke('px:div', s),

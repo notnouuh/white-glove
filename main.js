@@ -22,10 +22,20 @@ function loadState() {
     return ok ? s : null;
   } catch { return null; }
 }
+// The window keeps one fixed size unless "Lock window size" is turned off in Settings. It can still be moved and minimized.
+let sizeLock = true;
+function applyLock() {
+  if (!win || win.isDestroyed()) return;
+  if (sizeLock) {
+    if (win.isMaximized()) win.unmaximize();
+    const { width: w, height: h } = win.getNormalBounds();
+    win.setMinimumSize(w, h); win.setMaximumSize(w, h); win.setMaximizable(false); win.setFullScreenable(false);
+  } else { win.setMaximumSize(0, 0); win.setMinimumSize(900, 600); win.setMaximizable(true); win.setFullScreenable(true); }
+}
 function saveState() {
   try {
     if (!win || win.isDestroyed() || win.isMinimized() || win.isFullScreen()) return;
-    atomicWrite(stateFile(), JSON.stringify({ bounds: win.getNormalBounds(), max: win.isMaximized() }));
+    atomicWrite(stateFile(), JSON.stringify({ bounds: win.getNormalBounds(), max: win.isMaximized(), lock: sizeLock }));
   } catch {}
 }
 const trusted = e => { try { return new URL(e.senderFrame.url).protocol === 'file:'; } catch { return false; } };
@@ -47,7 +57,8 @@ function create() {
   { const crashes = []; const logC = (w) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'crash.log'), new Date().toISOString() + ' ' + w + '\n'); } catch {} };
     win.webContents.on('render-process-gone', (_e, d) => { logC('render-process-gone ' + (d && d.reason)); const now = Date.now(); crashes.push(now); while (crashes.length && now - crashes[0] > 60000) crashes.shift(); if (crashes.length <= 3 && win && !win.isDestroyed()) setTimeout(() => { try { win.reload(); } catch {} }, 500); });
     let hung = false; win.on('unresponsive', () => { hung = true; logC('unresponsive'); setTimeout(() => { try { if (hung && win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); } catch {} }, 20000); }); win.on('responsive', () => { hung = false; }); }
-  if (st && st.max) win.maximize();
+  if (st) sizeLock = st.lock !== false;
+  if (sizeLock) applyLock(); else if (st && st.max) win.maximize();
   if (!process.env.WG_SHOT) { let t = null; const sv = () => { clearTimeout(t); t = setTimeout(saveState, 400); }; ['move', 'resize', 'maximize', 'unmaximize'].forEach(ev => win.on(ev, sv)); win.on('close', saveState); }
   win.loadFile(path.join(__dirname, 'app', 'index.html'), process.env.WG_SHOT ? { query: { nosplash: '1' } } : undefined);
   win.webContents.setWindowOpenHandler(({ url }) => { try { if (new URL(url).protocol === 'https:') shell.openExternal(url); } catch {} return { action: 'deny' }; });
@@ -71,6 +82,11 @@ function create() {
   }
 }
 
+ipcMain.handle('win:lock', async (_e, on) => {
+  if (typeof on === 'boolean' && on !== sizeLock) { sizeLock = on; applyLock(); saveState(); }
+  const b = win && !win.isDestroyed() ? win.getNormalBounds() : { width: 0, height: 0 };
+  return { on: sizeLock, w: b.width, h: b.height };
+});
 ipcMain.handle('win:ovl', async (_e, c) => { try { if (win && !win.isDestroyed() && /^#[0-9a-f]{6}$/i.test(c)) win.setTitleBarOverlay({ color: c, symbolColor: '#3D3D3A', height: 40 }); } catch {} });
 ipcMain.handle('upd:get', async () => ({ version: app.getVersion(), url: feedUrl(), ready: !!(upd && upd.isReady()) }));
 ipcMain.handle('upd:set', async (_e, url) => { atomicWrite(updFile(), JSON.stringify({ url: (url || '').trim() })); return true; });
