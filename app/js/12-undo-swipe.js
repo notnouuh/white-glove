@@ -1,6 +1,7 @@
 'use strict';
 /* ---------- undo for deletes + swipe-to-delete ---------- */
-{let ut=null;const undoToast=snap=>{document.querySelectorAll('.toast.undo').forEach(x=>x.remove());clearTimeout(ut);const t=document.createElement('div');t.className='toast undo';t.innerHTML='<span>Deleted</span><button type="button">Undo</button>';document.body.append(t);t.querySelector('button').onclick=()=>{try{S=JSON.parse(snap);fixAccts();save();t.remove();render();toast('Restored')}catch(e){toast('Couldn\u2019t undo')}};ut=setTimeout(()=>t.remove(),6000)};
+let undoToast=()=>{};
+{let ut=null;undoToast=snap=>{document.querySelectorAll('.toast.undo').forEach(x=>x.remove());clearTimeout(ut);const t=document.createElement('div');t.className='toast undo';t.innerHTML='<span>Deleted</span><button type="button">Undo</button>';document.body.append(t);t.querySelector('button').onclick=()=>{try{S=JSON.parse(snap);fixAccts();save();t.remove();render();toast('Restored')}catch(e){toast('Couldn\u2019t undo')}};ut=setTimeout(()=>t.remove(),6000)};
 const DS='[data-del],[data-ndel],[data-aodel],[data-wdel],[data-sdel],[data-edel],[data-fadel],[data-tdx],[data-mdel]';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest(DS+',#cfm button');if(!t)return;if(t.closest('#cfm')&&(!/^(remove|delete|clear)$/i.test(t.textContent.trim())))return;const snap=JSON.stringify(S);setTimeout(()=>{if(JSON.stringify(S)!==snap)undoToast(snap)},400)},true)}
 {let sw=null,open=null;const DB='[data-del],[data-ndel],[data-aodel],[data-wdel],[data-sdel],[data-edel]';
