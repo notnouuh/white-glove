@@ -12,14 +12,15 @@ function cellBal(ref){const key=sumKey(ref);if(!key||!S.sum||!S.sum.id)return nu
 let SUMB=false;
 let GST={cfg:false,signed:false,email:'',cid:''};
 const gRefresh=async()=>{try{GST=await wg.gStatus()}catch(e){}};gRefresh();
-async function sumLoad(quiet){const g=S.sum;if(!g||!g.id||SUMB)return;SUMB=true;
+/* read every 30 seconds, and again when the window is looked at. The page is only drawn again when something in the sheet changed */
+async function sumLoad(quiet){const g=S.sum;if(!g||!g.id||SUMB)return;SUMB=true;const was=JSON.stringify([g.cells,g.err]),at=g.at||0;
  try{const own=(g.ranges||[]).map(sumNorm).filter(Boolean),extra=[];(S.accts||[]).forEach(a=>{const n=sumNorm(a.link);if(n&&!own.includes(n)&&!extra.includes(n))extra.push(n)});[(S.cf||{}).inc,(S.cf||{}).exp].forEach(r=>{const n=sumNorm(r);if(n&&!own.includes(n)&&!extra.includes(n))extra.push(n)});const all=[...own,...extra];if(!all.length)throw new Error('Add the cells you want it to read.');
   const r=await wg.sumFetch(g.id,all);if(!r||!r.ok)throw new Error((r&&r.error)||'Couldn\u2019t reach the sheet.');
   const cells={},rows=[];(r.vr||[]).forEach((x,ix)=>{const mt=/^(?:'((?:[^']|'')+)'|([^!]+))!([A-Z]+)(\d+)/i.exec(x.range);if(!mt)return;const t=(mt[1]?mt[1].replace(/''/g,"'"):mt[2]).toLowerCase();let c0=0;for(const ch of mt[3].toUpperCase())c0=c0*26+ch.charCodeAt(0)-64;c0--;const r0=+mt[4]-1;if(isNm(all[ix])&&x.values&&x.values[0])cells['name:'+all[ix].toLowerCase()]=x.values[0][0];(x.values||[]).forEach((row,ri)=>row.forEach((v,ci)=>{cells[t+'!'+colL(c0+ci)+(r0+ri+1)]=v}));if(ix<own.length){(x.values||[]).forEach(row=>rows.push(row))}});
-  S.sum.cells=cells;S.sum.rows=rows;S.sum.at=Date.now();S.sum.err='';save();if(!quiet)toast('Updated')}
+  S.sum.cells=cells;S.sum.rows=rows;S.sum.at=Date.now();S.sum.err='';if(!quiet||at<Date.now()-6e5||JSON.stringify([cells,''])!==was)save();if(!quiet)toast('Updated')}
  catch(e){if(S.sum){S.sum.err=e.message||'Couldn\u2019t load the summary.';save()}if(!quiet)toast(e.message||'Couldn\u2019t load the summary.')}
- SUMB=false;const ae=document.activeElement;if($('#lock').hidden&&!UIB&&(tab=='fin'||tab=='cfg')&&!(ae&&ae.closest&&ae.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}
-setInterval(()=>{if(S.sum&&S.sum.id&&!document.hidden&&$('#lock').hidden)sumLoad(true)},60000);window.addEventListener('focus',()=>{if(S.sum&&S.sum.id&&$('#lock').hidden)sumLoad(true)});
+ SUMB=false;if(quiet&&S.sum&&JSON.stringify([S.sum.cells,S.sum.err])===was)return;const ae=document.activeElement;if($('#lock').hidden&&!UIB&&(tab=='fin'||tab=='cfg')&&!(ae&&ae.closest&&ae.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}
+setInterval(()=>{if(S.sum&&S.sum.id&&!document.hidden&&$('#lock').hidden)sumLoad(true)},30000);window.addEventListener('focus',()=>{if(S.sum&&S.sum.id&&$('#lock').hidden)sumLoad(true)});
 /* turn the Summary tab into groups of stats */
 const sIsN=s=>/\d/.test(s)&&/^[\s$(−-]*[\d,]*\.?\d+\s*\)?\s*%?\s*$/.test(s);
 const sVal=s=>{s=String(s).trim();const n=Math.abs(parseFloat(s.replace(/[^0-9.]/g,'')))||0;return /^\(.*\)$|^[-−]|^\$\(|^\(/.test(s)?-n:n};
