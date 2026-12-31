@@ -413,8 +413,8 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 .nf .fx-a{cursor:pointer}.nf .fx-a s{transition:height .26s cubic-bezier(.22,1,.36,1),border-radius .26s,background .2s,opacity .2s}.nf .fx-a:is(:hover,:focus-visible) s{height:8px;border-radius:4px;background:#ffffffa6}.nf .fx-a:active s{height:5px;transition-duration:.08s}.nf .fx-ac:has([data-a=""][aria-pressed=true]):has(.fx-a:hover) .fx-a:not(:hover) s{opacity:.62}.nf .fx-ac:has([data-a=""][aria-pressed=true]):has(.fx-a:hover) .fx-a:not(:hover){color:#ffffffa6!important}
 /* the tile keeps its height when the menu closes and the page widens */
 .nf .fx-sv{aspect-ratio:auto;height:182px}
-/* the eye switch is dark while amounts show and light while they are hidden. On the blue tile it goes from bright to deep */
-.nf .aow .fx-et[aria-checked=true]{background:#e6e6e9}.nf .aow .fx-et[aria-checked=false]{background:#1f2125}.nf .aow .fx-et[aria-checked] i{background:#fff}.nf .fx-sv .fx-et[aria-checked=true]{background:#ffffff80}.nf .fx-sv .fx-et[aria-checked=false]{background:#0a1a6b59}
+/* the eye switch: hidden is how the page opens, so closed is the light, quiet one; open is dark, because amounts only show for a minute */
+.nf .aow .fx-et[aria-checked=true]{background:#1f2125}.nf .aow .fx-et[aria-checked=false]{background:#e6e6e9}.nf .aow .fx-et[aria-checked] i{background:#fff}.nf .fx-sv .fx-et[aria-checked=true]{background:#ffffff80}.nf .fx-sv .fx-et[aria-checked=false]{background:#0a1a6b59}
 /* a new row opens, and is tinted for a moment */
 .nf-in{animation:nfopen .3s cubic-bezier(.22,1,.36,1) var(--t) both;overflow:hidden}.nf-in .nf-c{animation:nftint 1.4s ease-out var(--t)}@keyframes nfopen{from{height:0;opacity:0}to{height:50px;opacity:1}}@keyframes nftint{0%,30%{background:#2f6bff1f}100%{background:#2f6bff00}}
 /* new account: stops down a dotted line */
@@ -437,8 +437,8 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 @media(prefers-reduced-motion:reduce){.nf-ov *{animation:none!important;transition:none!important}.nf-in,.nf-in .nf-c{animation:none}}
 
 /* ---- the Finances page: net worth has the only blue; every tile beside it is white, with the amount in the same place ---- */
-.nf .fx-nwt{aspect-ratio:auto;height:182px;background:linear-gradient(120deg,#2563f5,#1f9df0)}.nf .fx-nwt .fx-gain g{stroke:#2440d8}.nf .fx-nwt .fx-et[aria-checked=true]{background:#ffffff80}.nf .fx-nwt .fx-et[aria-checked=false]{background:#0a1a6b59}.nf .fx-nwt .fx-et[aria-checked] i{background:#fff;color:#17181a}
-.nf .fx-sv{color:var(--ink);background:#fff}.nf .fx-sv:after{display:block}.nf .fx-sv .fx-v small{color:#9a9ba0;opacity:1}.nf .fx-sv .fx-et[aria-checked=true]{background:#e6e6e9}.nf .fx-sv .fx-et[aria-checked=false]{background:#1f2125}.nf .nf-l4{color:var(--mut);opacity:1}
+.nf .fx-nwt{aspect-ratio:auto;height:182px;background:linear-gradient(120deg,#2563f5,#1f9df0)}.nf .fx-nwt .fx-gain g{stroke:#2440d8}.nf .fx-nwt .fx-et[aria-checked=true]{background:#0a1a6b59}.nf .fx-nwt .fx-et[aria-checked=false]{background:#ffffff47}.nf .fx-nwt .fx-et[aria-checked] i{background:#fff;color:#17181a}
+.nf .fx-sv{color:var(--ink);background:#fff}.nf .fx-sv:after{display:block}.nf .fx-sv .fx-v small{color:#9a9ba0;opacity:1}.nf .fx-sv .fx-et[aria-checked=true]{background:#1f2125}.nf .fx-sv .fx-et[aria-checked=false]{background:#e6e6e9}.nf .nf-l4{color:var(--mut);opacity:1}
 .nf .fx-a{color:#a2a3a9!important}.nf .fx-a:hover{color:#5a5b62!important}.nf .fx-a[aria-pressed=true],.nf .fx-ac:has([data-a=""][aria-pressed=true]) .fx-a{color:#4b4d54!important}.nf .fx-ac:has([data-a=""][aria-pressed=true]):has(.fx-a:hover) .fx-a:not(:hover){color:#a2a3a9!important}.nf .fx-a s{background:#e3e4e8}.nf .fx-a s:before{background:#1f2125}.nf .fx-a:is(:hover,:focus-visible) s{background:#c6c8cf}
 .nf-tl{box-sizing:border-box;display:flex;flex-direction:column;padding:17px 20px 18px;position:relative}.nf-tl .nf-h{padding:0}.nf-tl h2 span{margin-left:10px;font-weight:400;color:var(--mut)}.nf-tl .fx-nr{margin:auto 0 5px}.nf-tl .fx-v{pointer-events:none}.nf-tl .fx-v small,.nf-iv .fx-v small{font-size:inherit;color:#9a9ba0}.nf-gn{height:32px;font-size:13px;line-height:22px;color:var(--mut);font-variant-numeric:tabular-nums}.nf-gn b{font-weight:500;color:var(--ink)}
 /* the way in: the arrow leaves by the corner and comes back, and the whole tile takes the press */
@@ -459,3 +459,4 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 .nf .fx-gain,.nf .fx-n,.nf .fx-ac:before,.nf-th{border-radius:10px}
 .nf-tl h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nf-tl .fx-v small{opacity:1}
+.nf :is(.fx-sv,.fx-nwt,.aow) .fx-et[aria-checked=false] i{color:#85868b}
