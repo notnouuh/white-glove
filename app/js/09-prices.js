@@ -19,9 +19,19 @@ const distArr=()=>(S.dist=S.dist||[]),
 distSkip=h=>{const k=((S.acl||[]).find(a=>String(a.id)==String(h.acct))||{}).kind;return k=='401k'||k=='roth'},
 incOf=x=>x&&x.id!=null?distArr().filter(e=>String(e.hid)==String(x.id)).reduce((s,e)=>s+(e.amt||0),0):0,
 portInc=L=>(L||S.hold).reduce((s,x)=>s+incOf(x),0),
-dayAdd=x=>{if(isCash(x.t)||!(prevOf(x)>0))return 0;const L=lastTD();return distArr().filter(e=>String(e.hid)==String(x.id)&&e.d==L).reduce((s,e)=>s+(e.amt||0),0)},
-distIcon=x=>{const c=Date.now()-30*864e5,E=distArr().filter(e=>String(e.hid)==String(x.id)&&new Date(e.d+'T12:00:00').getTime()>=c);return E.length?`<span class="dvi${E.some(e=>!e.spx)?' new':''}" data-dist="${x.id}" title="Distribution paid">$</span>`:''};
-async function loadDist(){if(!wg.pxDiv)return;const H=S.hold.filter(h=>/^[A-Z]{4}X$/.test(h.t)&&!isCash(h.t)&&!h.src&&!distSkip(h));if(!H.length)return;if(!S.distFrom){S.distFrom=today();save()}
- let ch=0;for(const t of [...new Set(H.map(h=>h.t))]){let ev=[];try{ev=(await wg.pxDiv(t))||[]}catch(e){logError('dist',e)}
-  for(const v of ev){if(!(v.a>0)||v.d<S.distFrom||v.d>today())continue;H.filter(h=>h.t==t).forEach(h=>{if(distArr().some(e=>String(e.hid)==String(h.id)&&e.d==v.d&&e.k==v.k))return;const sh=h.lots&&h.lots.length?h.lots.filter(l=>!l.date||l.date<v.d).reduce((s,l)=>s+(+l.sh||0),0):h.sh;if(!(sh>0))return;distArr().push({id:uid(),hid:h.id,t,d:v.d,k:v.k,ps:v.a,sh:r3(sh),amt:Math.round(sh*v.a*100)/100});ch=1})}}
- if(ch){save();if(tab=='inv'||tab=='overview')render()}}
+dayAdd=x=>{if(isCash(x.t)||!(prevOf(x)>0))return 0;const L=lastTD();return distArr().filter(e=>String(e.hid)==String(x.id)&&e.d==L).reduce((s,e)=>s+(e.amt||0)+/* shares bought back that day did not fall with the rest */(e.lid||e.don?distSh(e)*(prevOf(x)-pxOf(x)):0),0)},
+distIcon=x=>{const c=Date.now()-30*864e5,E=distArr().filter(e=>String(e.hid)==String(x.id)&&new Date(e.d+'T12:00:00').getTime()>=c);return E.length?`<span class="dvi${E.some(e=>e.ri?distWait(e):!e.spx)?' new':''}" data-dist="${x.id}" title="Distribution paid">$</span>`:''};
+/* A payout inside a 401(k) or Roth comes back as shares. Until the fund posts the amount, a one-day fall well past what the world market did (VT) is held as an estimate, so it never reads as a loss; the posted amount then takes its place.
+   Shares are never added without asking, because the count may already include them */
+const distWait=e=>!!e.ri&&!e.lid&&!e.don,
+distEst=(c,m)=>{const O=[],D=c&&c.t?c.t.map(t=>dstrET(t)):[],M={};if(!m||!m.t)return O;m.t.forEach((t,i)=>{if(i&&m.c[i-1]>0)M[dstrET(t)]=m.c[i]/m.c[i-1]-1});for(let i=1;i<D.length;i++){const r=M[D[i]];if(r==null||!(c.c[i-1]>0))continue;const g=c.c[i]/c.c[i-1]-1;if(g-r<-.02)O.push({d:D[i],a:+(c.c[i-1]*(1+r)-c.c[i]).toFixed(3),k:'est'})}return O},
+dstrET=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}),
+distTake=(H,t,ev,nav)=>{let ch=0;const real=new Set(ev.filter(v=>v.k!='est').map(v=>v.d));
+ for(const v of ev){if(!(v.a>0)||v.d<S.distFrom||v.d>today()||(v.k=='est'&&real.has(v.d)))continue;H.filter(h=>h.t==t).forEach(h=>{const ri=distSkip(h),mine=distArr().filter(e=>String(e.hid)==String(h.id)&&e.d==v.d);if(v.k=='est'&&(!ri||mine.length))return;if(mine.some(e=>e.k==v.k))return;const sh=h.lots&&h.lots.length?h.lots.filter(l=>!l.date||l.date<v.d).reduce((s,l)=>s+(+l.sh||0),0):h.sh;if(!(sh>0))return;const e={id:uid(),hid:h.id,t,d:v.d,k:v.k,ps:v.a,sh:r3(sh),amt:Math.round(sh*v.a*100)/100};
+  if(ri){e.ri=1;if(nav[v.d]>0)e.nav=nav[v.d];const old=mine.filter(q=>q.k=='est');if(old.some(q=>q.don)||mine.some(q=>q.don))e.don=1;if(old.length)S.dist=S.dist.filter(q=>!old.includes(q))}distArr().push(e);ch=1})}return ch};
+let distAt=0,distM=null;
+async function loadDist(){if(!wg.pxDiv)return;const H=S.hold.filter(h=>/^[A-Z]{4}X$/.test(h.t)&&!isCash(h.t)&&!h.src);if(!H.length)return;if(!S.distFrom){S.distFrom=today();save()}
+ let ch=0;const est=Date.now()-distAt>36e5;for(const t of [...new Set(H.map(h=>h.t))]){let ev=[],nav={};try{ev=(await wg.pxDiv(t))||[]}catch(e){logError('dist',e)}
+  if(H.some(h=>h.t==t&&distSkip(h))&&(est||ev.length)){try{if(est||!distM){distM=await wg.pxChart('VT','1mo');distAt=Date.now()}const c=await wg.pxChart(t,'1mo');if(c&&c.t){c.t.forEach((x,i)=>nav[dstrET(x)]=c.c[i]);ev=[...ev,...distEst(c,distM)]}}catch(e){logError('dist',e)}}
+  if(distTake(H,t,ev,nav))ch=1}
+ if(ch){save();if(['inv','overview','fin'].includes(tab))render()}}
