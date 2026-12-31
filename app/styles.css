@@ -386,15 +386,15 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 .nf-s{grid-column:1/-1;display:flex;gap:4px;padding:4px;border-radius:var(--rr);background:#0000000b}.nf-s button{all:unset;flex:1;height:30px;border-radius:var(--rr);text-align:center;font-size:12.5px;font-weight:500;color:var(--mut);cursor:pointer}.nf-s .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #00000014}.nf-b{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px 12px}.nf-b button{all:unset;height:32px;padding:0 14px;border-radius:var(--rr);font-size:13px;font-weight:500;color:var(--mut);cursor:pointer;transition:background .1s,color .1s}.nf-b button:hover{background:#f0f0f2;color:var(--ink)}.nf-b .nf-ok,.nf-b .nf-ok:hover{background:#1f2125;color:#fff}
 @container (max-width:760px){.nf-cash,.nf-inv{grid-template-rows:none!important}.nf-cash>*,.nf-inv>*,.nf .fx-sv{grid-column:auto!important;grid-row:auto!important;min-height:182px}.nf-cash .nf-t{grid-column:1/-1!important}}
 /* turning digits come and go through a soft edge */
-.nf .fx-roll:has(i[data-n]){-webkit-mask:linear-gradient(#0000,#000 16%,#000 84%,#0000);mask:linear-gradient(#0000,#000 16%,#000 84%,#0000)}
+.nf .fx-wv{-webkit-mask:linear-gradient(#0000,#000 16%,#000 84%,#0000);mask:linear-gradient(#0000,#000 16%,#000 84%,#0000)}
 /* the amount sits right over the account names */
 .nf .fx-sv .fx-lb{display:none}.nf .fx-sv .fx-nr{margin:auto 0 5px}
 /* the savings menu: names over a thin line. The line is split by account and the light slides along it */
-.fx-a s,.fx-l4{display:none}.nf .fx-ac{height:32px;margin:0;padding:0;gap:3px;background:none;border-radius:0!important}.nf .fx-ac i,.nf .fx-a[data-a=""]{display:none}
-.nf .fx-a{position:relative;flex:1 1 0;min-width:max-content;height:32px;padding:0 0 14px;line-height:18px!important;text-align:left;font-size:12px;color:#ffffff8c!important;border-radius:0!important;transition:color .25s,flex-grow .4s cubic-bezier(.22,1,.36,1)}.nf .many .fx-a{min-width:58px}
+.fx-a s,.nf-l4{display:none}.nf .fx-ac{height:32px;margin:0;padding:0;gap:3px;background:none;border-radius:0!important}.nf .fx-ac i,.nf .fx-a[data-a=""]{display:none}
+.nf .fx-a{position:relative;flex:1 1 0;min-width:max-content;height:32px;padding:0 0 14px;line-height:18px!important;text-align:left;font-size:12px;color:#ffffff8c!important;border-radius:0!important;transition:color .4s,flex-grow .4s cubic-bezier(.22,1,.36,1)}.fx-dt{display:inline-block}.nf .many .fx-a{min-width:58px}
 .nf .fx-a:hover{color:#ffffffd9!important}.nf .fx-a[aria-pressed=true],.nf .fx-ac:has([data-a=""][aria-pressed=true]) .fx-a{color:#fff!important}
 /* the last four of the account that is picked, beside the title */
-.nf .fx-l4{display:block;flex:1;font-weight:400;font-variant-numeric:tabular-nums;opacity:.7}
+.nf .nf-l4{display:block;flex:1;font-weight:400;font-variant-numeric:tabular-nums;opacity:.7}
 .nf .fx-a s{display:block;position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:3px;overflow:hidden;background:#ffffff66}.nf .fx-a s:before{content:'';position:absolute;top:0;bottom:0;left:calc(var(--l,0px) - var(--o,0px));width:var(--w,100%);border-radius:3px;background:#fff}
 /* the tile keeps its height when the menu closes and the page widens */
 .nf .fx-sv{aspect-ratio:auto;height:182px}
