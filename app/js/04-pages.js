@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- pages ---------- */
-const TABS=[['overview','Overview','grid'],['fin','Finances','wallet'],['inv','Investments','trend'],['charts','Live Charts','trend',1],['nut','Nutrition','heart'],['lift','Lifting','dumb'],['body','Body Weight','scale'],['labs','Labs','heart',1],['proto','Protocol','pill'],['cfg','Settings','gear',1]];
+const TABS=[['overview','Overview','grid'],['fin','Finances','wallet'],['cash','Cash Flow','wallet',1],['invn','New Investments','trend',1],['inv','Investments','trend'],['charts','Live Charts','trend',1],['nut','Nutrition','heart'],['lift','Lifting','dumb'],['body','Body Weight','scale'],['labs','Labs','heart',1],['proto','Protocol','pill'],['cfg','Settings','gear',1]];
 const V={};const PG={fin:{rng:'month',sort:'new'},nut:{rng:'today'},lift:{rng:'week'},inv:{sort:'acct',acct:'all'}};
 const hdr=(t,s,r)=>`<div class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div><div>${r||''}</div></div>`;
 const pgSel=(pg,k,list,cur)=>`<select data-pg="${pg}" data-k="${k}">${list.map(([v,l])=>`<option value="${v}"${v==cur?' selected':''}>${l}</option>`).join('')}</select>`;
@@ -33,7 +33,7 @@ function nwChg(){if(today()<'2027-01-01')return{soon:1};
  const E=Object.entries(S.nwh||{}).filter(e=>e[1]>0).sort((a,b)=>a[0].localeCompare(b[0]));if(E.length<2)return null;
  const y0=new Date().getFullYear()+'-01-01',pre=E.filter(e=>e[0]<y0),base=pre.length?pre[pre.length-1]:E[0],last=E[E.length-1];
  if(base[0]==last[0]||last[0]<y0)return null;const b=base[1]+nwAdj(base[0])-nwAdj(last[0]),d=last[1]-b;return b>0?{d,p:d/b*100}:null}
-function nwSnap(){const t=Math.round(netWorth().tot);if(!t||(S.hold.length&&!S.pxAt))return;S.nwh=S.nwh||{};const d=today();if(S.nwv!==2){const sv=(S.accts||[]).filter(x=>['savings','checking','hsa'].includes(x.k)),o=Math.round(portVal()+sumA(sv,accBal)-netWorth().debt),dl=t-o;if(dl)Object.keys(S.nwh).forEach(k=>{if(k<d&&S.nwh[k]>0)S.nwh[k]+=dl});S.nwv=2;save()}if(S.nwh[d]!==t){S.nwh[d]=t;save()}}
+function nwSnap(){const t=Math.round(netWorth().tot);if(!t||(S.hold.length&&!S.pxAt))return;dayNote();S.nwh=S.nwh||{};const d=today();if(S.nwv!==2){const sv=(S.accts||[]).filter(x=>['savings','checking','hsa'].includes(x.k)),o=Math.round(portVal()+sumA(sv,accBal)-netWorth().debt),dl=t-o;if(dl)Object.keys(S.nwh).forEach(k=>{if(k<d&&S.nwh[k]>0)S.nwh[k]+=dl});S.nwv=2;save()}if(S.nwh[d]!==t){S.nwh[d]=t;save()}}
 function nwMonths(){const M={};Object.entries(S.nwh||{}).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([d,v])=>{M[d.slice(0,7)]=v});return Object.entries(M)}
 function nwChart(){const E=Object.entries(S.nwh||{}).sort((a,b)=>a[0].localeCompare(b[0])).slice(-730).map(([d,v])=>[d,v+nwAdj(d)]);if(!E.length)return `<div style="height:170px;display:flex;align-items:center;justify-content:center;text-align:center" class="sm">Net worth is recorded every day.<br>The line fills in as the days go by.</div>`;
  const W=420,H=112,B=18,T=8,P=18,v=E.map(e=>e[1]),mx=Math.max(...v),dn=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5,d0=dn(E[0][0]),d1=dn(E[E.length-1][0]),sp=d1-d0,
