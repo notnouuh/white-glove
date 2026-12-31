@@ -1,5 +1,5 @@
 'use strict';
-/* The new Finances pages, kept beside the current ones while they are designed: Cash Flow and New Investments.
+/* The new Finances pages, kept beside the current ones while they are designed: Savings and New Investments.
    Everything here is named nf-, so nothing on the pages they will replace changes */
 
 /* what each account is worth, kept once a day so graphs have something to show later: S.ivh for investments, S.svh for savings */
@@ -10,10 +10,10 @@ const dayNote=()=>{const d=today(),put=(k,m)=>{if(!Object.keys(m).length)return;
 const nfPh=(n,c,r,w=1,h=1)=>`<div class="nf-ph" style="--c:${c}/span ${w};--r0:${r}/span ${h}"${n?'':' aria-hidden="true"'}>${n?`<span>${n}</span>`:''}</div>`;
 
 let NFD=false;
-/* ---- Cash Flow: the savings tile (finRow, in blue) and every savings account under it ---- */
+/* ---- Savings: the savings tile (finRow, in blue) and every savings account under it ---- */
 const nfTable=()=>{const open=rvG('nfacc'),A=(S.accts||[]).filter(a=>a.k=='savings'||a.k=='checking').sort((p,q)=>accBal(q)-accBal(p)),$c=v=>{if(!open)return '$\u2022\u2022\u2022';const c=Math.abs(v).toFixed(2).split('.');return (v<0?'\u2212':'')+'$'+(+c[0]).toLocaleString('en-US')+`<small>.${c[1]}</small>`};if(!A.length)NFD=false;
  return `<div class="aow nf-t${NFD?' rm':''}"><div class="nf-h"><h2>Savings Accounts</h2><button type="button" class="nf-ad" data-nfadd>${ic('plus',14)}Add Account</button>${A.length?`<button type="button" class="nf-cn" data-nfdel aria-pressed="${NFD}" aria-label="${NFD?'Done deleting':'Delete accounts'}"><span>${ic('trash',16)}</span><b>Done</b></button>`:''}${eye('nfacc')}</div><div class="nf-g0 nf-th" aria-hidden="true"><span>Account</span><span>Type</span><span>Interest rate</span><span>Balance</span></div><div class="nf-l">${A.map(a=>`<div class="dl-r nf-r" data-dl="${esc(a.id)}"><div class="nf-g0 nf-c" role="button" tabindex="0" data-nfopen="${esc(a.id)}"><span class="nf-n"><b>${esc(a.name)}</b>${ic('edit',14)}</span><span>${a.k=='checking'?'Checking':'High Yield Savings'}</span><span>${a.apy>0?(+a.apy).toFixed(2)+'%':a.k=='savings'?'<u data-rate>Add rate</u>':'\u2014'}</span><span class="nf-v">${$c(accBal(a))}</span></div><button type="button" class="nf-x" data-nfx="${esc(a.id)}" aria-label="Delete ${esc(a.name)}">${ic('trash',16)}</button></div>`).join('')||'<div class="nf-0">Add your first account</div>'}</div></div>`};
-V.cash=()=>{nwSnap();return `<div class="top fx-top"><h1>Cash Flow</h1></div><div class="fxw nf"><div class="fxl nf-cash"><div id="finrow"></div>${nfPh('',2,1)+nfPh('',3,1,1,2)+nfTable()+nfPh('',1,3)+nfPh('',2,3,2)}</div></div>`};
+V.cash=()=>{nwSnap();return `<div class="top fx-top"><h1>Savings</h1></div><div class="fxw nf"><div class="fxl nf-cash"><div id="finrow"></div>${nfPh('',2,1)+nfPh('',3,1,1,2)+nfTable()+nfPh('',1,3)+nfPh('',2,3,2)}</div></div>`};
 /* ---- New Investments: only the bones, each part's place and size ---- */
 V.invn=()=>{nwSnap();return `<div class="top fx-top"><h1>Investments</h1></div><div class="fxw nf"><div class="fxl nf-inv">${[['Total Value',1,1],['Total Gain / Loss',2,1],['Today\u2019s Gain / Loss, with the daily graph under it',3,1,1,2],['Investment Accounts',1,2,2],['401(k) Contributions',1,3],['Roth IRA Contributions',2,3],['Account Weights',3,3],['Holdings',1,4,2],['Holding Weights',3,4]].map(x=>nfPh(...x)).join('')}</div></div>`};
 
