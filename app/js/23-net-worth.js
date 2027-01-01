@@ -179,6 +179,8 @@ F2.step=v=>{S1=v};
 /* an amount on another tile: the digits that differ step to the new one */
 F2.num=(e,t,was)=>{const n=x=>+x.replace(/[^\d.]/g,'')*(x[0]=='\u2212'?-1:1);if(was&&was!==t&&/\d/.test(was)&&/\d/.test(t)&&!still())step1(e,t,was,n(t)>n(was)?1:-1,true);else{const m=t.lastIndexOf('.');e.innerHTML=m<0?t:t.slice(0,m)+'<small>'+t.slice(m)+'</small>'}};
 F2.chart=c=>{CH=c;H.fill(0);sk='';spend()};
+/* sizes are worked out from the width of the digits, so they are worked out again once their font is in */
+F2.fit=()=>{if(!R||!R.isConnected)return;Q('.fx-v').forEach(v=>v._w=null);update()};
 F2.arrive=()=>{if(!R||!R.isConnected)return;Q('.fx-v').forEach(v=>{if(!v.closest('[inert]')){v._s=undefined;v._d=null}});if(q('.fx-gv'))q('.fx-gv')._s=null;const p=q('.fx-pc');p._s=p._d=p._m=null;H.fill(0);sk='';update()};return F2})();
 
 /* Spending. The Expenses cell from Income Flow holds one running total, so the app notes it each day and spending is the difference between notes.
@@ -238,5 +240,6 @@ const delMode=k=>{DLM=k;[['a','.fa'],['c','.fx-cw']].forEach(([n,c])=>document.q
  const drop=el=>{if(calm()){const id=el.dataset.dl||el.dataset.c;delMode(null);acctOut(id,true);return}const r=el.getBoundingClientRect();eat(grab(el,r.left+r.width/2,r.top+r.height/2),true)};
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.fl-d');if(b){e.stopPropagation();if(!busy)delMode(DLM==b.dataset.d?null:b.dataset.d);return}if(!DLM)return;const el=item(t);if(el&&!t.closest('.fx-et,[data-geye]')){e.stopPropagation();e.preventDefault();if(!mute&&!busy)drop(el)}else if(!t.closest('.dmo')&&!mute&&!busy)delMode(null)},true);
  document.addEventListener('keydown',e=>{if(!DLM||busy)return;if(e.key=='Escape')delMode(null);else if((e.key=='Enter'||e.key==' ')&&e.target.closest&&item(e.target)&&!e.target.closest('.fx-et,[data-geye]')){e.preventDefault();e.stopPropagation();drop(item(e.target))}},true)}
-/* 2.457 set the credit cards aside in S.oldCards and stopped counting them. This puts them back, and takes out the net worth correction it added, so no past day moves */
-if((S.oldCards||[]).length){const D=S.oldCards.filter(a=>!(S.accts||[]).some(x=>x.id==a.id));D.forEach(a=>{const L=S.nwadj||[],i=L.map(x=>x.id==a.id&&+x.amt===(+a.bal||0)).lastIndexOf(true);if(i>0||i==0&&L[0].amt>0)L.splice(i,1)});S.accts=(S.accts||[]).concat(D);delete S.oldCards;save()}
+/* credit cards are not tracked. Any that were saved are set aside in S.oldCards, whole, and stop counting in net worth; the same amount is added to the days before, so no past change moves */
+function cardsOut(){const C=(S.accts||[]).filter(a=>a.k=='debt');if(!C.length)return;S.oldCards=(S.oldCards||[]).concat(C);C.forEach(a=>{const v=+accBal(a)||0,L=S.nwadj=S.nwadj||[],w=L.find(x=>x.id==a.id);/* days before it was added never held it */if(w)w.amt=-v;if(v)L.push({d:today(),id:a.id,amt:v})});S.accts=S.accts.filter(a=>a.k!='debt');save()}
+cardsOut();

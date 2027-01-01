@@ -68,7 +68,7 @@
 ["paid off amex", "ask", "High Yield Savings 1"],
 ["add account", "trip", "Add Account"],
 ["new checking account ally 800", "trip", "Add Account"],
-["add credit card", "trip", "Add Account"],
+["add credit card", "ans", "Open Finances"],
 ["rename checking to ally", "trip", "Chase Checking"],
 ["edit checking", "trip", "Chase Checking"],
 ["hsa 100 a month", "ask", "Checklist"],
