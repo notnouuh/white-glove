@@ -1,14 +1,14 @@
 'use strict';
 /* ---------- pages ---------- */
-const TABS=[['overview','Overview','grid'],['fin','Finances','wallet'],['invn','New Investments','trend',1],['inv','Investments','trend'],['charts','Live Charts','trend',1],['nut','Nutrition','heart'],['lift','Lifting','dumb'],['body','Body Weight','scale'],['labs','Labs','heart',1],['proto','Protocol','pill'],['cfg','Settings','gear',1]];
+const TABS=[['overview','Dashboard','grid'],['fin','Finances','wallet'],['invn','New Investments','trend',1],['inv','Investments','trend'],['charts','Live Charts','trend',1],['nut','Nutrition','heart'],['lift','Lifting','dumb'],['body','Body Weight','scale'],['labs','Labs','heart',1],['proto','Protocol','pill'],['cfg','Settings','gear',1]];
 const V={};const PG={fin:{rng:'month',sort:'new'},nut:{rng:'today'},lift:{rng:'week'},inv:{sort:'acct',acct:'all'}};
 const hdr=(t,s,r)=>`<div class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div><div>${r||''}</div></div>`;
 const pgSel=(pg,k,list,cur)=>`<select data-pg="${pg}" data-k="${k}">${list.map(([v,l])=>`<option value="${v}"${v==cur?' selected':''}>${l}</option>`).join('')}</select>`;
 const rngList=a=>a.map(k=>[k,RL[k]]);
 const del=(k,id)=>`<button class="hmin hvr" data-del="${k}" data-id="${id}" title="Delete"><i></i></button>`;
-V.overview=()=>{nwSnap();const L=lay(),vis=L.filter(x=>x.on),hid=L.filter(x=>!x.on);
- return snHead()+
- k4Banner()+` <div class="dash ${ed?'edit':''}">${vis.map(x=>`<div class="w z${x.w}${x.id=='note'&&S.noteXL?' zxl':''}" data-w="${x.id}"${ed?` draggable="true" data-tsec="ov" data-csym="${x.id}" style="cursor:grab"`:''}>${ed?`<span class="xdel" data-wx="${x.id}" title="Remove">${ic('close',12)}</span><span class="rsz" data-rsz="${x.id}" title="Drag to resize"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20 11.5A8.5 8.5 0 0 1 11.5 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span>`:''}${W(x)}</div>`).join('')||'<div class="empty" style="grid-column:1/-1">No widgets yet. Click Customize to add some.</div>'}</div>`};
+/* ---- Dashboard: the greeting, then a fixed bento of empty tiles until each one is decided. Nothing here moves or can be added ----
+   the three columns are the Finances ones, so tiles line up from page to page. [column, row, columns, rows] */
+V.overview=()=>{nwSnap();return snHead()+`<div class="bento" role="img" aria-label="Empty tiles">${[[1,1,2,2],[3,1,1,1],[3,2,1,1],[1,3,1,1],[2,3,1,1],[3,3,1,2],[1,4,2,1]].map(([c,r,w,h])=>`<div style="grid-area:${r}/${c}/span ${h}/span ${w}"><i>${ic('grid',18)}</i></div>`).join('')}</div>`};
 function acctOv(inv){const GK=inv?'acc':'facc';const sav=(S.accts||[]).filter(x=>['savings','checking','hsa'].includes(x.k)),tot=portVal()+sumA(sav,accBal),gT=n=>/roth/i.test(n)?'Roth IRA':/401/.test(n)?'401(k)':/\bira\b/i.test(n)?'Traditional IRA':/hsa/i.test(n)?'HSA':'Brokerage';
 let R=(S.acl||[]).map(a=>{const id=String(a.id),v=portVal(S.hold.filter(x=>acctOf(x)==id));const m={};S.hold.filter(x=>acctOf(x)==id).forEach(x=>{m[x.t]=(m[x.t]||0)+x.sh*pxOf(x)});const al=Object.entries(m).filter(e=>e[1]>0).sort((p,q)=>q[1]-p[1]).map(([n,w])=>({n,p:v?w/v*100:0}));return{id,name:a.name,num:a.last4,type:ACK[a.kind]||gT(a.name||''),v,inv:1,al}}).concat(sav.map(x=>({id:x.id,name:x.name,num:x.last4,type:x.k=='checking'?'Checking':x.k=='hsa'?'HSA':'High Yield Savings',v:accBal(x),al:[{n:'Cash',p:100}],a:x}))).filter(r=>inv?r.inv:!r.inv);if(!R.length&&inv)return '';
 const g='column-gap:20px;grid-template-columns:'+(inv?(AOE?'22px ':'14px '):FAE?'22px ':'')+(inv?'minmax(0,1.6fr) minmax(0,1.7fr) minmax(0,.9fr) minmax(0,1.1fr)':'minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1fr)')+';margin:0;padding:8px '+(inv?14:20)+'px!important';
