@@ -48,9 +48,9 @@ function create() {
   const st = process.env.WG_SHOT ? null : loadState();
   win = new BrowserWindow({
     width: 1240, height: 820, minWidth: 900, minHeight: 600, ...(st ? st.bounds : {}),
-    backgroundColor: '#FAFAFA', icon: path.join(__dirname, 'build', 'icon.png'), title: 'White Glove', autoHideMenuBar: true,
+    backgroundColor: '#F8F8F6', icon: path.join(__dirname, 'build', 'icon.png'), title: 'White Glove', autoHideMenuBar: true,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#FAFAFA', symbolColor: '#3D3D3A', height: 40 },
+    titleBarOverlay: { color: '#F8F8F6', symbolColor: '#3D3D3A', height: 40 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);

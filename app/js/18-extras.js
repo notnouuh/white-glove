@@ -10,7 +10,9 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- window button colours ---------- */
 /* window buttons (minimise/close) follow the page colour, including the dimmed backdrop behind pop-ups */
-let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out,.okm)'),b=document.body.classList.contains('frost')?[235,213,248]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
+/* Windows draws minimize, size and close itself, on a flat colour it is given. It gets exactly what the bar shows: the bar's own colour, darker by the same shade while a window is open */
+let OVC='';function ovSync(){const bar=document.getElementById('tb');if(!bar)return;const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number),b=rgb(getComputedStyle(bar).backgroundColor);if(b.length<3||b[3]===0)return;const o=document.querySelector('.ovl,.mdl,#amod,#hmod,#rmod,#dmodl'),s=o?rgb(getComputedStyle(o).backgroundColor):[],a=s.length>3?s[3]:0,hex='#'+b.slice(0,3).map((v,i)=>Math.round(v*(1-a)+(s[i]||0)*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
+{let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;ovSync()})};new MutationObserver(go).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});const n=document.getElementById('main');if(n)new MutationObserver(go).observe(n,{childList:true})}
 function applyFrost(){document.body.classList.remove('frost');document.body.classList.toggle('ev',!!S.evenCharts);ovSync()}
 applyFrost();new MutationObserver(ovSync).observe(document.body,{childList:true});
 

@@ -41,7 +41,7 @@ row('Last 4 digits',`<input name="l4" value="${esc(v.l4)}" maxlength="4" inputmo
 cd?row('Expires',`<input name="ex" value="${esc(v.ex)}" maxlength="5" inputmode="numeric" placeholder="MM/YY" autocomplete="off">`):'',
 cd?'':row('Interest rate',`<input name="apy" value="${v.apy?(+v.apy).toFixed(2):''}" maxlength="6" inputmode="decimal" placeholder="0.00" autocomplete="off"><em>%</em>`),
 a&&a.link?'':row('Balance',`<input name="bal" type="number" step="any" value="${v.bal}" placeholder="$0">`).replace(skip,''),
-a&&a.k=='savings'&&a.id!='hy1'?row('Sheet cell',`<input name="link" value="${esc(v.link)}" placeholder="Like B3" autocomplete="off">`):''].filter(Boolean);
+a&&a.k=='savings'?row('Sheet cell',`<input name="link" value="${esc(v.link)}" placeholder="Like B3" autocomplete="off">`):''].filter(Boolean);
 m.innerHTML=`<form class="hsh hx ax-f"><div class="hb"><button type="button" data-c>Cancel</button><b>${cd?a?'Edit card':'New card':a?'Edit account':'New account'}</b><button class="sv">${a?'Save':'Add'}</button></div><div class="ax-l">${T.map((t,i)=>`<div class="ax${a||!i?' on':''}"${a||!i?'':' inert'}><div>${t}</div></div>`).join('')}</div>${a&&a.k=='hsa'?`<div data-hsa style="display:${k=='hsa'?'block':'none'}"><div class="hl">Contributions</div><div class="hg"><div class="hr"><label>Amount</label><input name="ca" type="number" step="any" min="0" value="${v.ca}" placeholder="$0"></div><div class="hr"><label>How often</label>${hpk('cf',v.cf)}</div></div></div>`:''}</form>`;
 const f=m.querySelector('form'),X=[...f.querySelectorAll('.ax')],inp=x=>x.querySelector('input,[data-k]'),at=e=>X.indexOf(e.closest('.ax')),
 /* only savings accounts have a rate */

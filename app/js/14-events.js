@@ -115,4 +115,4 @@ document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.fy)
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&IBUY){IBUY=false;render();return}if(e.key=='Escape'&&tab=='charts'&&CH.open){CH.open=false;render();return}
 });
 
-document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('[data-owe]');if(o)acctModal(o.dataset.owe)});document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('[data-owe]')){e.preventDefault();acctModal(e.target.dataset.owe)}});
+document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('[data-owe]');if(o){const a=(S.accts||[]).find(x=>String(x.id)==o.dataset.owe);if(a&&a.k=='savings')nfEd(a.id);else acctModal(o.dataset.owe)}});document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('[data-owe]')){e.preventDefault();acctModal(e.target.dataset.owe)}});

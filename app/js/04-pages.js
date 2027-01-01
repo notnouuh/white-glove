@@ -30,7 +30,7 @@ return `<div class="aow fc"><div style="position:relative"><h2>Income Flow</h2>$
 const nwAdj=d=>(S.nwadj||[]).reduce((t,x)=>x.d>d?t+(+x.amt||0):t,0);
 /* change in net worth this year. 2027 counts from Monday, January 4: accounts were still being added until then, and adding one is not growth. The last balance before that day is where it starts */
 const ytdDay=()=>{const y=new Date().getFullYear();return y==2027?'2027-01-04':y+'-01-01'};
-function nwChg(){if(today()<ytdDay())return{soon:1};
+function nwChg(){/* and it is shown from February 1, with the savings rate */if(today()<(ytdDay()=='2027-01-04'?'2027-02-01':ytdDay()))return{soon:1};
  const E=Object.entries(S.nwh||{}).filter(e=>e[1]>0).sort((a,b)=>a[0].localeCompare(b[0]));if(E.length<2)return null;
  const y0=ytdDay(),pre=E.filter(e=>e[0]<y0),base=pre.length?pre[pre.length-1]:E[0],last=E[E.length-1];
  if(base[0]==last[0]||last[0]<y0)return null;const b=base[1]+nwAdj(base[0])-nwAdj(last[0]),d=last[1]-b;return b>0?{d,p:d/b*100}:null}

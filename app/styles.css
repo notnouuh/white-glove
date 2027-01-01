@@ -26,7 +26,7 @@ body.chat #app{grid-template-columns:260px minmax(0,1fr) 400px}
 body.chat.nosb #app{grid-template-columns:0 minmax(0,1fr) 400px}
 aside{background:var(--side);padding:4px 10px 10px;display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0}
 body.nosb aside{padding:0}
-.beta{font:600 10px 'Segoe UI';letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#1f2125;border:1px solid #1f2125;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:4px}.logo{font:500 22px var(--serif);padding:6px 10px 14px}.logo i{color:var(--ti);font-style:normal}
+.beta{font:600 10px 'Segoe UI';letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#2f6bff;border:1px solid #2f6bff;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:4px}.logo{font:500 22px var(--serif);padding:6px 10px 14px}.logo i{color:var(--ti);font-style:normal}
 nav{display:flex;flex-direction:column;gap:1px}
 nav button,.rec button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:#161616;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav button:hover,.rec button:hover{background:var(--hover)}nav button.on{background:var(--sel);color:var(--ink);font-weight:500}
@@ -60,7 +60,7 @@ button:focus-visible,[role=button]:focus-visible,.btn:focus-visible,.rq:focus-vi
 .grow{flex:1}
 .urow{display:flex;align-items:center;gap:4px}
 .urow .u{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;min-width:0}.urow .u:hover{background:var(--hover)}
-.av{width:28px;height:28px;border-radius:50%;background:#1f2125;color:#fff;display:grid;place-items:center;font-family:var(--serif,Georgia,serif);font-style:italic;font-weight:500;font-size:17px;line-height:1;flex:0 0 auto}
+.av{width:28px;height:28px;border-radius:50%;background:#2f6bff;color:#fff;display:grid;place-items:center;font-family:var(--serif,Georgia,serif);font-style:italic;font-weight:500;font-size:17px;line-height:1;flex:0 0 auto}
 .un{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{background:var(--bg);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:26px 30px 40px 40px;border:1px solid var(--line);border-bottom:0;border-right:0;border-top-left-radius:14px;min-width:0}
 body.nosb main{border-left:0;border-top-left-radius:0}
@@ -79,7 +79,7 @@ h2{font:600 12px 'Segoe UI';letter-spacing:.1em;text-transform:uppercase;color:v
 /* controls */
 input,select,textarea{background:#fff;color:var(--ink);border:1px solid #d9d9d9;border-radius:8px;padding:7px 10px;font:inherit;min-width:0;outline:0}
 input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(125,135,148,.15)}
-form.fm{display:flex;flex-wrap:wrap;gap:8px;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px}
+form.fm{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px}
 form.fm input,form.fm select{flex:1 1 110px}
 .btn{all:unset;cursor:pointer;background:#1f2125;color:#fff;border-radius:8px;padding:7px 14px;font-weight:500;font-size:13px;flex:0 0 auto;display:inline-flex;align-items:center;gap:7px}
 .btn,.btn.acc{background:#1f2125}.btn:hover,.btn.acc:hover{background:#2257e0}
@@ -511,6 +511,11 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 .hsh .ax-t.ax-n{height:46px}.hsh .ax-n input{font-size:14.5px!important}.hsh .ax-t input{font-size:14.5px!important}
 .hsh [data-list]:not(:empty){margin-bottom:8px}.hsh .calrow{font-size:14.5px;gap:10px}.hsh .calrow>*{margin:0!important}.hsh .calrow.hol .hmin{display:none}.hsh .calrow .tx{flex:1;text-align:left;font-size:14.5px;font-weight:400}.calsw.on{box-shadow:0 0 0 2px #f3f3f4,0 0 0 3.5px #1f2125}
 .ovl.okm{pointer-events:none}.okm .hsh{pointer-events:auto}
+.urow .ud{margin-left:auto;flex:none;color:#8a8b91}.urow .u[aria-expanded=true]{background:var(--hover)}.urow .u:focus-visible{outline:2px solid #1f2125;outline-offset:-2px}
+.me-m{position:fixed;z-index:70;box-sizing:border-box;padding:6px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #0000000f,0 12px 32px -10px #0000002e;transform-origin:20px 100%}.me-m button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:9px;font-size:13.5px;color:var(--ink);cursor:pointer}.me-m button:is(:hover,:focus-visible){background:#f3f3f4}.me-m svg{flex:none;color:#4b4d54}.me-m small{margin-left:auto;font-size:12px;color:#8a8b91;font-variant-numeric:tabular-nums}.me-m hr{height:1px;margin:6px 10px;border:0;background:#ececee}
+#tb .tb-e{all:unset;box-sizing:border-box;cursor:pointer;-webkit-app-region:no-drag;--s:18px;flex:none;width:42px;height:24px;margin:0 6px 0 5px;padding:3px;border-radius:12px;background:#1f2125;transition:background .35s}#tb .tb-e i{width:18px;height:18px;border-radius:9px;color:#17181a}#tb .tb-e svg{width:12.5px;height:12.5px}#tb .tb-e[aria-checked=false]{--s:0px;background:#d9d9dc}#tb .tb-e[aria-checked=false] i{color:#77787f}#tb .tb-e:focus-visible{outline:2px solid #1f2125;outline-offset:2px}
+/* + always shows. Editing and deleting are rare, so they fade in when the mouse or the keyboard is on their tile, and stay while in use */
+.nf .nf-h .nf-bt[data-nfb=add]{order:3}:is(.nf-pe,.nf-bt){transition:opacity .18s,background .15s,color .15s}@media(hover:hover){:is(.nf-rt,.nf-ry,.nf-t,.fx-sv):not(:hover,:has(:focus-visible),[data-m=del],[data-m=edit]) :is(.nf-pe,.nf-bt[data-nfb=del],.nf-bt[data-nfb=edit]){opacity:0}}
 .aoed{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;max-width:100%;font-weight:600;font-size:14px;color:var(--ink)}.aoed span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aoed svg{flex:none;color:var(--mut);transition:color .15s}.aoed:hover svg{color:#1f2125}.aoed:focus-visible{outline:2px solid #1f2125;outline-offset:3px;border-radius:5px}
 .hsh .hseg{width:100%;max-width:none}
 .okd{overflow:hidden!important;box-sizing:border-box}.ok{position:absolute;left:0;right:0;top:0;padding:34px 22px 22px;text-align:center}.ok-c{position:absolute;left:calc(50% - 26px);top:34px;width:52px;height:52px;border-radius:26px;background:#1f2125;z-index:2}.ok-c i{position:absolute;inset:0;border-radius:inherit;background:#1f2125;opacity:0;z-index:-1}.ok-c svg{position:absolute;left:calc(50% - 26px);top:calc(50% - 26px);width:52px;height:52px}.ok-c path{stroke-dasharray:1}
