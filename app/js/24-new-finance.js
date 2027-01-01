@@ -145,16 +145,21 @@ V.fin=()=>{nwSnap();return `<div class="top fx-top"><h1>Finances</h1>${freshHtml
 /* percent or dollars, on Investments */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nfu]');if(!b)return;e.stopPropagation();const v=b.querySelector('.fx-gv'),was=v.classList.contains('go')?v.lastChild.textContent:v.textContent;S.ivu=S.ivu=='usd'?'pct':'usd';save();nfFlip(v,nfGt(),was)},true);
 
-/* An account opens right where it is, under its own row */
-const nfEd=(id,rate)=>{const L=document.querySelector('.nf-t .nf-l');if(!L)return;const was=L.querySelector('.nf-e'),old=was&&was.dataset.e;if(was)was._shut();if(was&&old===String(id||''))return;const a=(S.accts||[]).find(x=>String(x.id)==id);if(!a)return;
- const f=document.createElement('form'),fld=(l,n,v,ph,x='')=>`<label class="nf-q" data-q="${n}"><span>${l}</span><input name="${n}" value="${esc(v)}" placeholder="${ph}" autocomplete="off" ${x}></label>`,bal=a&&a.link?'':fld('Balance','bal',a&&+a.bal?(+a.bal).toLocaleString('en-US',{minimumFractionDigits:2}):'','0.00','inputmode="decimal"'),nm=fld('Name','nm',a?a.name:'','Account name','required');f.className='nf-e';f.dataset.e=id||'';
- f.innerHTML=`<div><div class="nf-f">${nm+bal}${fld('Last 4 digits','l4',a.last4||'','0000','maxlength="4" inputmode="numeric"')}${a.k=='savings'?fld('Interest rate, %','apy',a.apy?(+a.apy).toFixed(2):'','0.00','inputmode="decimal"'):''}${a.k=='savings'&&a.id!='hy1'?fld('Sheet cell','link',a.link||'','Like B3'):''}</div><div class="nf-b"><button type="button" data-c>Cancel</button><button class="nf-ok">Save</button></div></div>`;
- const row=acctEl(String(id));if(row)row.after(f);else L.append(f);UIB=true;f.offsetHeight;f.classList.add('on');const E=f.elements;
- const free=()=>{UIB=false;if(UIP){UIP=false;render()}};f._shut=now=>{if(f._x)return;f._x=1;f.classList.remove('on');f.inert=true;setTimeout(()=>f.remove(),calm()?0:260);if(!now)free()};
- E.l4.oninput=()=>{E.l4.value=E.l4.value.replace(/\D/g,'')};if(E.apy)E.apy.oninput=()=>{E.apy.value=E.apy.value.replace(/[^\d.]/g,'')};if(E.bal)E.bal.oninput=()=>{E.bal.value=E.bal.value.replace(/[^\d.,\-]/g,'')};
- f.querySelector('[data-c]').onclick=()=>f._shut();f.onkeydown=e=>{if(e.key=='Escape'){e.stopPropagation();f._shut()}};
- f.onsubmit=e=>{e.preventDefault();a.name=E.nm.value.trim()||a.name;a.last4=E.l4.value;if(E.apy)nfRate(a,E.apy.value);if(E.bal)a.bal=nfNum(E.bal.value);if(E.link&&(a.link||'')!==E.link.value.trim()){a.link=E.link.value.trim();setTimeout(()=>sumLoad(true),0)}save();f._shut(1);UIB=UIP=false;setTimeout(render,calm()?0:240)};
- (rate&&E.apy||E.bal||E.nm).focus({preventScroll:true})};
+/* One window for everything that is edited: a title, the boxes, Save, then the check with what changed.
+   rows: [label, name, value, {ph, mode, suf, tidy}]. done gets the typed values and saves them */
+const edWin=(id,title,rows,done,o={})=>{const R=sheet(id,`<form class="hsh hx k4s"><div class="hb"><button type="button" data-c>Cancel</button><b>${esc(title)}</b><button class="sv">Save</button></div><div class="hg">${rows.map(([l,n,v,x={}])=>`<div class="hr"><label>${esc(l)}</label><input name="${n}" value="${esc(v==null?'':v)}" placeholder="${x.ph||''}" autocomplete="off"${x.mode?` inputmode="${x.mode}"`:''}${x.max?` maxlength="${x.max}"`:''}${x.req?' required':''}${x.suf?` data-suf="${x.suf}"`:''}></div>`).join('')}</div>${o.note?`<div class="hn">${o.note}</div>`:''}</form>`,{onClose:()=>render()});if(!R)return;const E=R.f.elements;
+ rows.forEach(([,n,,x={}])=>{if(x.tidy)E[n].oninput=()=>{const v=E[n].value.replace(x.tidy,'');if(v!==E[n].value)E[n].value=v}});
+ R.f.addEventListener('submit',e=>{e.preventDefault();done(Object.fromEntries(rows.map(([,n])=>[n,E[n].value.trim()])));save();render();R.close()});const t=E[o.at]||E[rows[0][1]];t.focus({preventScroll:true});t.select()},
+nfEd=(id,rate)=>{const a=(S.accts||[]).find(x=>String(x.id)==id);if(!a)return;const sv=a.k=='savings',rows=[];
+ rows.push(['Account name','nm',a.name,{req:1}],['Last 4 digits','l4',a.last4||'',{max:4,tidy:/\D/g}]);
+ if(sv)rows.push(['Interest rate','apy',a.apy?(+a.apy).toFixed(2):'',{ph:'0',mode:'decimal',suf:'%',tidy:/[^\d.]/g}]);
+ if(!a.link)rows.push(['Balance','bal',+a.bal?(+a.bal).toLocaleString('en-US',{minimumFractionDigits:2}):'',{ph:'$0',mode:'decimal',tidy:/[^\d.,\-]/g}]);
+ if(sv&&a.id!='hy1')rows.push(['Sheet cell','link',a.link||'']);
+ edWin('acmod','Edit account',rows,v=>{a.name=v.nm||a.name;a.last4=v.l4;if(v.apy!=null)nfRate(a,v.apy);if(v.bal!=null)a.bal=nfNum(v.bal);if(v.link!=null&&(a.link||'')!==v.link){a.link=v.link;setTimeout(()=>sumLoad(true),0)}},{at:rate&&sv?'apy':a.link?'nm':'bal',note:a.link?'The balance comes from your Google Sheet.':''})},
+/* the investment accounts, a goal weight and the daily targets */
+aoEd=id=>{const a=(S.acl||[]).find(x=>String(x.id)==id);if(a)edWin('aomod','Edit account',[['Account name','nm',a.name,{req:1}],['Last 4 digits','l4',a.last4||'',{max:4,tidy:/\D/g}]],v=>{a.name=v.nm||a.name;a.last4=v.l4})},
+bwEd=()=>edWin('goalmod','Goal weight',[['Pounds','w',S.bwGoal||'',{mode:'decimal',suf:' lb',tidy:/[^\d.]/g}]],v=>{const n=parseFloat(v.w);S.bwGoal=n>0?n:0}),
+mcEd=k=>{const g=k=='k'?'kcal':k,nm=(MK.find(x=>x[0]==k)||[,'Daily'])[1];edWin('nutmod',nm+' target',[[k=='k'?'Calories a day':'Grams a day','v',S.goals[g]||'',{mode:'numeric',suf:k=='k'?'':'g',tidy:/[^\d.,]/g}]],v=>{const n=num(v.v.replace(/,/g,''));if(n>0)S.goals[g]=n})};
 /* A new account, moving the way the shipping address card he shared does (dev_ya on X). One box to start with: type a bank and the card grows a list under it.
    Choosing a row sends its name up into the box while the grey behind the row splits into the boxes that are left. The button then opens up into one blue card holding the whole account,
    and that card drops into its row in the table. Any name can be typed; the list only saves typing */
@@ -204,7 +209,7 @@ nfAdd=()=>{if(document.querySelector('.nf-ov'))return;const m=document.createEle
  m.onpointerdown=e=>{if(e.target===m&&!end)shut()};m.onkeydown=e=>{if(e.key=='Escape'){e.stopPropagation();if(!end)shut()}else if(e.key=='Tab'){const Q=[...f.querySelectorAll('button,input')].filter(x=>x.tabIndex>=0&&!x.disabled&&!x.closest('[inert]')&&getComputedStyle(x).visibility!='hidden'),a=Q[0],z=Q[Q.length-1];if(e.shiftKey?document.activeElement===a:document.activeElement===z){e.preventDefault();(e.shiftKey?z:a).focus()}}};
  E.nm.focus({preventScroll:true});morph(false,()=>{})};
 /* Delete and Edit each bring out a button on every row, one row after another. Editing takes one press */
-const nfMode=m=>{NFD=m;const t=document.querySelector('.nf-t');if(!t)return;const e=t.querySelector('.nf-e');if(e&&m)e._shut();t.dataset.m=m;
+const nfMode=m=>{NFD=m;const t=document.querySelector('.nf-t');if(!t)return;t.dataset.m=m;
  t.querySelectorAll('[data-nfb]').forEach(b=>{const k=b.dataset.nfb,on=k===m&&!!m,l={add:'Add Account',del:'Delete',edit:'Edit'}[k];if(k!='add')b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Done':l);b.querySelector('i').innerHTML=ic(on?'check':{add:'plus',del:'trash',edit:'edit'}[k],16);b.querySelector('b').textContent=on?'Done':l});
  t.querySelectorAll('.nf-x').forEach(x=>x.setAttribute('aria-label',(m=='del'?'Hold to delete ':'Edit ')+x.dataset.n))};
 /* Deleting takes a hold. The button fills while it is held and the row fades along with it; letting go early runs both back. Once it is full, the black runs out of the button over the whole row, which then says what went and offers Undo, and folds away when its timer, a ring that empties over 8 seconds, runs out.
