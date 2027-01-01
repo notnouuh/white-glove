@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- data actions ---------- */
-const r3=v=>+(+v||0).toFixed(3),lotSum=h=>{const sh=r3(h.lots.reduce((a,l)=>a+l.sh,0));h.sh=sh;h.cost=sh?h.lots.reduce((a,l)=>a+l.sh*l.cost,0)/sh:0};const OPENH={},OPENA={};
+const r3=v=>+(+v||0).toFixed(3),lotSum=h=>{const sh=r3(h.lots.reduce((a,l)=>a+l.sh,0));h.sh=sh;h.cost=sh?h.lots.reduce((a,l)=>a+l.sh*l.cost,0)/sh:0};
 const A={
  tx:d=>S.tx.push({id:uid(),date:today(),desc:d.desc,cat:d.cat||'General',amt:Math.abs(num(d.amt)),type:d.type=='in'?'in':'out'}),
  hold:d=>{const t=String(d.ticker).toUpperCase().trim(),ac=(S.acl||[]).some(x=>String(x.id)==String(d.acct))?String(d.acct):acctNorm(d.acct||'brok'),h=S.hold.find(x=>x.t==t&&!x.src&&acctOf(x)==ac);const q=(S.quotes||{})[t],tc=isCash(t)?1:d.basis!=null&&d.basis!==''?num(d.basis)/(num(d.shares)||1):num(d.cost)||num(d.price)||(q&&q.p)||0,lot={id:uid(),date:d.before?(new Date().getFullYear()-1)+'-12-31':(d.date||today()),sh:num(d.shares),cost:tc};if(h){if(!h.lots)h.lots=[{id:uid(),date:'',sh:h.sh,cost:h.cost}];h.lots.push(lot);lotSum(h);h.px=num(d.price)||h.px}else S.hold.push({id:uid(),acct:ac,t,sh:lot.sh,cost:lot.cost,lots:[lot],px:num(d.price)||num(d.cost)})},

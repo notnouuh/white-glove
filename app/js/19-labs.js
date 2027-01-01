@@ -7,11 +7,11 @@ let LABK='tt';
 const labDef=()=>{const d=S.labLast;return d&&d.date&&d.date<=today()&&Date.now()-d.ts<432e5?d.date:today()},labSet=dt=>{S.labLast={date:dt,ts:Date.now()}};
 const labR=k=>{const r=(S.labr||{})[k];return r&&r.length==2&&+r[0]<+r[1]?[+r[0],+r[1]]:LABD[k]||(c=>c?[c.lo,c.hi]:[0,1])((S.labx||[]).find(q=>q.k==k))},
 labArr=()=>(S.labs||[]).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),
-labDec=k=>labAll().find(m=>m[0]==k)[3],
+
 /* a report may give no upper limit (fl) or no range at all (nr); his own typed range always counts */
 labOpen=k=>!(S.labr||{})[k]&&(S.labx||[]).find(q=>q.k==k&&(q.fl||q.nr))||{},
 labSt=(k,v)=>{const r=labR(k),o=labOpen(k);return o.nr?'in':v<r[0]?'low':v>r[1]&&!o.fl?'high':'in'},
-labM=s=>s,
+
 labDt=(d,y)=>isNaN(new Date(d+'T12:00'))?'Unknown date':new Date(d+'T12:00').toLocaleDateString('en-US',y?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'}),
 labSer=k=>labArr().filter(x=>x[k]!=null&&x[k]!==''&&!isNaN(x[k])).map(x=>({d:x.date,v:+x[k]})),
 labNum=(v,dec)=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}),
