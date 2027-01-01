@@ -419,8 +419,8 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 /* a new row opens, and is tinted for a moment */
 .nf-in{animation:nfopen .3s cubic-bezier(.22,1,.36,1) var(--t) both;overflow:hidden}.nf-in .nf-c{animation:nftint 1.4s ease-out var(--t)}@keyframes nfopen{from{height:0;opacity:0}to{height:50px;opacity:1}}@keyframes nftint{0%,30%{background:#2f6bff1f}100%{background:#2f6bff00}}
 /* new account: stops down a dotted line */
-.nf-ov{background:#14141933;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);place-items:center;padding:24px 0}.nf-ov.out{background:#0000;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .24s,backdrop-filter .24s,-webkit-backdrop-filter .24s}
-.nf-w{box-sizing:border-box;position:relative;width:380px;max-width:calc(100vw - 32px);padding:20px 22px 22px;border-radius:18px;background:#fff;box-shadow:0 24px 60px -16px #00000047}.nf-w h3{margin:0 0 14px;font-size:16px;line-height:24px;font-weight:500;font-family:inherit;letter-spacing:0;color:var(--ink)}
+.nf-ov{place-items:center;padding:24px 0}
+.nf-w{box-sizing:border-box;position:relative;width:380px;max-width:calc(100vw - 32px);padding:20px 22px 22px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0000000f,0 24px 60px -16px #00000047}.nf-w h3{margin:0 0 14px;font-size:16px;line-height:24px;font-weight:500;font-family:inherit;letter-spacing:0;color:var(--ink)}
 .nf-wx{all:unset;position:absolute;right:15px;top:17px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--mut);cursor:pointer;transition:background .12s,color .12s}.nf-wx:hover{background:#f0f0f2;color:var(--ink)}
 .nf-bd{position:relative;height:46px;transition:height .44s cubic-bezier(.3,1.1,.4,1)}
 /* a box. Its name waits inside, and steps to the right end once something is typed */
@@ -434,7 +434,7 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 .nf-ac{position:absolute;left:0;top:0;box-sizing:border-box;width:100%;height:138px;border-radius:14px;overflow:hidden;color:#fff;background:#2563f5 linear-gradient(120deg,#2563f5 20%,#2a3fd6 52%,#1f9df0) bottom/100% 100% no-repeat}.nf-ac>*{position:absolute;white-space:nowrap}.nf-ac u{inset:0;background:#1f2125;opacity:0}.nf-ac b{left:18px;top:16px;max-width:200px;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:500;line-height:20px}.nf-ac span{left:18px;top:36px;font-size:12.5px;line-height:18px;opacity:.7}.nf-ac strong{left:18px;bottom:14px;font:400 30px/36px var(--serif,Georgia,serif)}.nf-ac small{font-size:inherit;opacity:.6}.nf-ac em{right:18px;bottom:20px;font-style:normal;font-size:13.5px;line-height:20px;font-variant-numeric:tabular-nums}.nf-ac i{right:16px;top:15px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#2563f5}
 .nf-w[data-s=done] :is(.nf-bx,.nf-wg){opacity:0;transition:opacity .16s}.nf-w[data-s=done] .nf-wx{opacity:0;visibility:hidden;transition:.15s}.nf-fc{position:fixed;z-index:89;pointer-events:none}
 /* the + on its way to being the window, and the answers on their way to the table */
-.nf-mo{position:fixed;z-index:0;overflow:hidden;box-shadow:0 24px 60px -16px #00000047}.nf-mo svg{position:absolute}.nf-fl{position:fixed;z-index:90;pointer-events:none;white-space:nowrap;transform-origin:0 50%;font-variant-numeric:tabular-nums}.flat,.flat *{animation:none!important}
+.nf-mo{position:fixed;z-index:0;overflow:hidden;box-shadow:0 0 0 1px #0000000f,0 24px 60px -16px #00000047}.nf-mo svg{position:absolute}.nf-fl{position:fixed;z-index:90;pointer-events:none;white-space:nowrap;transform-origin:0 50%;font-variant-numeric:tabular-nums}.flat,.flat *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.nf-ov *{animation:none!important;transition:none!important}.nf-in,.nf-in .nf-c{animation:none}}
 
 /* ---- the Finances page: net worth has the only blue; every tile beside it is white, with the amount in the same place ---- */
@@ -478,3 +478,23 @@ body.nosb #side{padding:4px 0 10px;visibility:hidden}body.nosb #side>*{translate
 /* a tile's own eye waits until the tile is pointed at or reached by keyboard. It sits before the other buttons, so nothing moves when it comes and no gap is left when it goes */
 .nf :is(.nf-h) .fx-et{order:1}.nf .nf-h :is(.nf-bt,.nf-ar,.nf-un){order:2}
 @media(hover:hover){.nf-cash .fx-et{opacity:0;transition:background .35s,opacity .18s}.nf-cash :is(.aow,.nf-iw,.fx-nwt,.fx-sv,.fx-c):hover .fx-et,.nf-cash .fx-et:focus-visible,.nf-cash :is(.aow,.nf-iw,.fx-nwt,.fx-sv,.fx-c):has(:focus-visible) .fx-et{opacity:1}}
+.nf-rt{grid-column:2;grid-row:3;display:flex;flex-direction:column}.nf-tk{display:flex;justify-content:space-between;height:26px}.nf-tk i{width:3px;border-radius:2px;background:#e4e5ea;transform:scaleY(.7);transition:background .22s,transform .3s cubic-bezier(.22,1,.36,1),scale .22s cubic-bezier(.22,1,.36,1)}.nf-tk i.on{background:#2f6bff;transform:none}.nf-rl{display:flex;justify-content:space-between;margin:10px 0 0;font-size:12px;line-height:16px;color:var(--mut);font-variant-numeric:tabular-nums}.nf-rl b{font-weight:500;color:var(--ink);margin-left:3px}.nf-rw{all:unset;flex:1;display:grid;place-items:center;padding:0 30px 24px;text-align:center;font-size:13px;line-height:19px;color:var(--mut);cursor:pointer}.nf-rw:hover{color:var(--ink)}
+.nf-pe{all:unset;order:2;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f0f0f2;color:#4b4d54;cursor:pointer;transition:background .15s,color .15s}.nf-pe svg{width:13px;height:13px}.nf-pe:hover{background:#1f2125;color:#fff}.nf-pe:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
+.nf-tz{margin:auto -19px -17px;padding:10px 19px 17px}.nf-rt.sp .nf-tk i{background:#1f2125;transform:none}.nf-rt.sp .nf-tk i.on{background:#e4e5ea;transform:scaleY(.7)}.nf-rl span,.nf-rl b{transition:opacity .2s}.nf-rt.sp .nf-rl span:first-child{opacity:.45}
+/* a pop-up frosts the app: frost spreads over the whole window from where the click was, the pop-up sits on top of it, and closing melts it back to the same place. Pointing at the glass clears a small patch */
+@property --fr{syntax:'<length>';inherits:true;initial-value:0px}
+@property --gh{syntax:'<length>';inherits:true;initial-value:0px}
+.ovl{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+.ovl:before{content:'';position:fixed;inset:0;pointer-events:none;--gh:0px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .14 0 0 0 0 .2 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E") 0 0/120px,#ffffff6b;-webkit-backdrop-filter:blur(15px) saturate(1.7);backdrop-filter:blur(15px) saturate(1.7);
+ --m:radial-gradient(circle at var(--fx,50vw) var(--fy,50vh),#000 max(0px,calc(var(--fr) - 260px)),transparent var(--fr)),radial-gradient(circle at var(--gx,50vw) var(--gy,50vh),transparent calc(var(--gh)*.3),#000 calc(var(--gh) + .1px));-webkit-mask:var(--m);mask:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect;--fr:calc(150vmax + 260px);transition:--gh .4s cubic-bezier(.22,1,.36,1);animation:frin .85s cubic-bezier(.35,.1,.2,1) both}
+.ovl.wp:before{--gh:120px}
+.ovl.out{animation:none;transition:none}
+.ovl.out:before{animation:frout .36s cubic-bezier(.4,0,.7,1) forwards}
+.ovl>*{position:relative}
+.hsh{animation:shin .34s cubic-bezier(.2,.8,.3,1) .1s both}
+.ovl.out .hsh{animation:shout .15s ease forwards}
+:is(.hsh,.nf-w){box-shadow:0 0 0 1px #0000000d,0 24px 60px -16px #0000003d}
+@keyframes frin{from{--fr:0px}}
+@keyframes frout{to{--fr:0px}}
+@media(prefers-reduced-motion:reduce){.ovl:before,.hsh{animation:none!important}}
+.ovl.out:before{--gh:0px}

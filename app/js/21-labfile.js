@@ -86,8 +86,8 @@ async function labFileLines(file){const nm=file.name.toLowerCase();
   R.sort((a,b)=>b.y-a.y).forEach(r=>{const L=[];r.c.sort((a,b)=>a.x-b.x).forEach(c=>{const l=L[L.length-1];if(l&&c.x-l.e<5){l.t+=(c.x-l.e>1.2?' ':'')+c.t;l.e=Math.max(l.e,c.e)}else L.push(c)});out.push(L)})}}finally{task.destroy()}
  if(!out.length)throw new Error('That PDF is a scan (a picture), so there is no text to read. Type the results in');return out}
 const lfLocked=()=>document.body.classList.contains('locked');
-async function labFile(file){if(!file||lfLocked()||document.querySelector('.ovl'))return;let R;try{R=labFileParse(await labFileLines(file))}catch(e){if(!lfLocked())toast(e.message||'That file could not be read');return}
- if(lfLocked()||document.querySelector('.ovl'))return;if(!R.rows.some(x=>x.v!=null||x.opt||!x.nu)){toast('No lab results were found in that file');return}if(tab!='labs')go('labs');labPick(R)}
+async function labFile(file){if(!file||lfLocked()||document.querySelector('.ovl:not(.out)'))return;let R;try{R=labFileParse(await labFileLines(file))}catch(e){if(!lfLocked())toast(e.message||'That file could not be read');return}
+ if(lfLocked()||document.querySelector('.ovl:not(.out)'))return;if(!R.rows.some(x=>x.v!=null||x.opt||!x.nu)){toast('No lab results were found in that file');return}if(tab!='labs')go('labs');labPick(R)}
 /* ---------- What should Labs show? Names only: tap to turn on or off. Every clear result is saved either way.
    It asks about a number only when the report is unclear, and only for labs he shows. ---------- */
 const pkGrp=n=>{const i=LFC.findIndex(c=>c[0]==n);return i<0?(LABB.some(m=>m[1]==n)?/^Hem/.test(n)?1:0:9):LFG.filter(g=>i>=g).length},pkMain=k=>k=='tt'||k=='ft',pkSees=k=>pkMain(k)||!(S.labh||{})[k],pkKeep=L=>{S.labh=S.labh||{};L.forEach(x=>{if(x.on)delete S.labh[x.k];else S.labh[x.k]=1})};
