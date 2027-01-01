@@ -42,7 +42,7 @@ function act(a,b){switch(a){
  case 'back':if(hi>0){hi--;tab=hist[hi];render()}break;
  case 'fwd':if(hi<hist.length-1){hi++;tab=hist[hi];render()}break;
  case 'cust':ed=!ed;render();break;
- case 'lock':showLock();break;
+ case 'lock':setClose();showLock();break;
  case 'gocfg':go('cfg');break;case 'gsignin':toast('Opening your browser\u2026');wg.gSignin().then(async r=>{await gRefresh();toast(r.ok?'Google connected (read-only)':(r.error||'Sign-in failed'));render();if(r.ok)sumLoad(true)});break;case 'gsignout':wg.gSignout().then(async()=>{await gRefresh();S.sum&&(S.sum.rows=null);save();render();toast('Signed out of Google')});break;
  case 'sumref':sumLoad(false);break;case 'sumoff':S.sum=null;save();render();break;
 case 'txcsv':$('#txf').click();break;case 'csvundo':{const k=S.tx.filter(x=>x.src=='csv').length;confirmSheet('Remove '+k+' imported transaction'+(k==1?'':'s')+'?','Only transactions added by a CSV import are removed. Ones you added yourself stay.','Remove',()=>{S.tx=S.tx.filter(x=>x.src!='csv');save();render();toast('Removed '+k)})}break;case 'import':$('#bkf').click();break;
@@ -55,7 +55,6 @@ case 'txcsv':$('#txf').click();break;case 'csvundo':{const k=S.tx.filter(x=>x.sr
  case 'restart':flushMirror().then(()=>wg.updInstall());break;case 'upd':if(UV.ready){flushMirror().then(()=>wg.updInstall())}else{UCHK=true;toast('Checking for updates\u2026');wg.updCheck()}break}}
 
 document.addEventListener('change',e=>{const t=e.target;
- if(t.matches('[data-wlock]')){wlock(t.checked).then(()=>toast(WLOCK.on?'Window locked at '+WLOCK.w+' \u00d7 '+WLOCK.h:'Window unlocked. Resize it, then lock it again'));return}
  if(t.matches('[data-even]')){S.evenCharts=t.checked;applyFrost();if(t.checked){REVEAL=false;RVP=false;Object.keys(REVG).forEach(k=>delete REVG[k])}save();render();return}
  if(t.matches('[data-ncfg]')){const c=NC().cfg,k=t.dataset.ncfg;c[k]=t.type=='checkbox'?t.checked:t.type=='number'?(num(t.value)||3):t.value;save();if(t.type=='checkbox')render();return}
  if(t.matches('select[data-w]')){const x=lay().find(y=>y.id==t.dataset.w);x[t.dataset.k]=t.value;save();render();return}
@@ -85,3 +84,4 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&IBUY){IBUY=false;ren
 });
 
 document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('[data-owe]');if(o){const a=(S.accts||[]).find(x=>String(x.id)==o.dataset.owe);if(a&&a.k=='savings')nfEd(a.id);else acctModal(o.dataset.owe)}});document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('[data-owe]')){e.preventDefault();acctModal(e.target.dataset.owe)}});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('.ncl')){e.preventDefault();e.target.click()}});
