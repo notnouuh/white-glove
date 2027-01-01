@@ -10,12 +10,12 @@ f.addEventListener('input',()=>{touched=true;upd()});f.addEventListener('change'
 
 /* ---------- window button colours ---------- */
 /* window buttons (minimise/close) follow the page colour, including the dimmed backdrop behind pop-ups */
-let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out)'),b=document.body.classList.contains('frost')?[235,213,248]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
+let OVC='';function ovSync(){const dim=!!document.querySelector('.ovl:not(.out,.okm)'),b=document.body.classList.contains('frost')?[235,213,248]:[250,250,250],a=dim?.32:0,hex='#'+b.map((v,i)=>Math.round(v*(1-a)+[20,20,25][i]*a).toString(16).padStart(2,'0')).join('');if(hex!==OVC){OVC=hex;try{wg.ovl(hex)}catch(e){logError('window buttons',e)}}}
 function applyFrost(){document.body.classList.remove('frost');document.body.classList.toggle('ev',!!S.evenCharts);ovSync()}
 applyFrost();new MutationObserver(ovSync).observe(document.body,{childList:true});
 
 /* Shared pop-up behaviour: Esc closes the top-most pop-up, focus moves in on open and returns to the opener on close. */
-{const MS='.ovl:not(.out),#hmod,#rmod,#amod,#dmodl,.mdl',top=()=>{const a=[...document.querySelectorAll(MS)];return a[a.length-1]||null},ops=new WeakMap();let LF=null;
+{const MS='.ovl:not(.out,.okm),#hmod,#rmod,#amod,#dmodl,.mdl',top=()=>{const a=[...document.querySelectorAll(MS)];return a[a.length-1]||null},ops=new WeakMap();let LF=null;
 const sig=el=>{if(!el||!el.getAttribute)return '';if(el.id)return '#'+el.id;const d=[...el.attributes].find(x=>x.name.startsWith('data-'));return d?el.tagName.toLowerCase()+'['+d.name+'="'+String(d.value).replace(/"/g,'')+'"]':''};let LS='';document.addEventListener('focusin',e=>{if(!(e.target.closest&&e.target.closest(MS))){LF=e.target;LS=sig(e.target)}});
 document.addEventListener('keydown',e=>{if(e.key!='Escape'||e.defaultPrevented||document.querySelector('.hpm:not(.out)'))return;const m=top();if(!m)return;const b=m.querySelector('[data-c],[data-done]');if(b){e.preventDefault();b.click()}});
 new MutationObserver(ms=>{ms.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType==1&&n.matches&&n.matches(MS)){ops.set(n,[LF,LS]);if(!n.contains(document.activeElement)){if(!n.hasAttribute('tabindex'))n.tabIndex=-1;try{n.focus({preventScroll:true})}catch(e){}}}});r.removedNodes.forEach(n=>{if(n.nodeType==1&&ops.has(n)){const [o0,sg]=ops.get(n);ops.delete(n);const rest=top();if(rest){if(!rest.contains(document.activeElement))try{rest.focus({preventScroll:true})}catch(e){}return}let o=o0&&document.contains(o0)?o0:null;if(!o&&sg)try{o=document.querySelector(sg)}catch(e){}if(o)try{o.focus({preventScroll:true})}catch(e){}}})})}).observe(document.body,{childList:true})}
