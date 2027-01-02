@@ -1,14 +1,14 @@
 /* The moving surface behind the Net Worth tile: brushed titanium, charcoal into pearl, out of focus and under a fine film grain (2.432's surface), or the flat blue.
    render() rebuilds the page often, so this one canvas is kept and put back each time; it never restarts.
    If the graphics card is unavailable the tile keeps its plain CSS gradient. */
-const nwArt=(()=>{const SH=`precision highp float;uniform vec2 R;uniform float T,D;uniform vec3 C[6];
+const nwArt=(()=>{const SH=`precision highp float;uniform vec2 R;uniform float T,D;uniform vec3 C[6];uniform vec4 L;uniform vec3 I;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float S(float a,float b,float x){return smoothstep(a,b,x);}
 vec3 pic(vec2 o){vec2 p=o+vec2(.035*sin(T*.21+o.y*3.),.055*sin(T*.17+o.x*2.6+1.));
  vec3 B=C[0],V=C[1],P=C[2],K=C[3],W=vec3(1.);
- vec3 c=mix(B,V,S(.15,.85,p.x+.25*(1.-p.y)));
- c=mix(c,P,S(.62,.05,length((p-vec2(1.0,.55+.05*sin(T*.17)))*vec2(1.,.85))));
- c=mix(c,K,.85*S(.50,.0,length((p-vec2(.72+.06*sin(T*.2),1.1))*vec2(1.,.9))));
+ vec3 c=mix(B,V,S(.15,.85,p.x*I.x+p.y*I.y+I.z));
+ c=mix(c,P,S(.62,.05,length((p-vec2(L.x,L.y+.05*sin(T*.17)))*vec2(1.,.85))));
+ c=mix(c,K,.85*S(.50,.0,length((p-vec2(L.z+.06*sin(T*.2),L.w))*vec2(1.,.9))));
  return mix(c,W,.01+.10*S(.6,1.25,p.x*.6+p.y*.65));}
 vec3 metal(vec2 o){vec2 p=o+vec2(.04*sin(T*.22+o.y*4.),.05*sin(T*.27+o.x*3.5));
  vec3 c=mix(C[1],C[2],S(.2,.9,p.x));
@@ -24,16 +24,18 @@ void main(){vec2 f=gl_FragCoord.xy,p=vec2(f.x,R.y-f.y)/R;vec3 c=vec3(0);
  /* far too faint to see: only stops banding */gl_FragColor=vec4(c+(h(f)-.5)/255.,1.);}`;
 /* the shades. Titanium: shadow, left, right, lower left, sheen, highlight. Blue: left, top, right, and the glow at the bottom */
 const rgb=x=>x.split(' ').flatMap(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)),PAL={nw:rgb('24221f 6a6660 474440 5e5a54 c2bbb0 faf7f2'),flat:rgb('24221f 6a6660 474440 5e5a54 c2bbb0 faf7f2'),blue:rgb('2563f5 2a3fd6 1f9df0 7cc4ff 000000 000000')};
+/* one blue, three pictures of it: the same colours in the same amounts, with the light in another place. Where the light blue and the glow sit, and which way the deep blue runs */
+const LAY={blue:[1,.55,.72,1.1,1,-.25,.25],blue2:[.74,-.1,1.04,.98,.55,.75,-.12],blue3:[.52,1.12,.1,1.16,.8,-.5,.42]};PAL.blue2=PAL.blue3=PAL.blue;
 let cv=null,gl=null,U={},on=false,last=0,t=6,bad=false;
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,tiles=()=>[...document.querySelectorAll('#main [data-art]')];
 const make=()=>{cv=document.createElement('canvas');gl=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true});if(!gl){bad=true;cv=null;return}
  const pr=gl.createProgram();for(const[k,x]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,SH]]){const o=gl.createShader(k);gl.shaderSource(o,x);gl.compileShader(o);gl.attachShader(pr,o)}
  gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){bad=true;gl=cv=null;return}
- gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(const n of['R','T','D','C'])U[n]=gl.getUniformLocation(pr,n);
+ gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(const n of['R','T','D','C','L','I'])U[n]=gl.getUniformLocation(pr,n);
  /* sleep or a driver update can drop the drawing: start again when that happens */
  cv.addEventListener('webglcontextlost',()=>{gl=cv=null;setTimeout(nwArt,1500)},{once:true})};
 const paint=()=>{if(!gl)return;const d=devicePixelRatio||1;tiles().forEach((e,i)=>{const g=e.querySelector('.fx-g'),p=PAL[e.dataset.art];if(!g||!p)return;const w=Math.round(g.clientWidth*d),h=Math.round(g.clientHeight*d);if(!w||!h)return;if(g.width!=w||g.height!=h){g.width=w;g.height=h}if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
- gl.viewport(0,0,w,h);gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,t+i*11);gl.uniform1f(U.D,e.dataset.art=='nw'?Math.max(1,d*.75):e.dataset.art=='flat'?-1:0);gl.uniform3fv(U.C,p);gl.drawArrays(gl.TRIANGLES,0,3);g.getContext('2d').drawImage(cv,0,0)})};
+ gl.viewport(0,0,w,h);gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,t+i*11);gl.uniform1f(U.D,e.dataset.art=='nw'?Math.max(1,d*.75):e.dataset.art=='flat'?-1:0);gl.uniform3fv(U.C,p);{const l=LAY[e.dataset.art]||LAY.blue;gl.uniform4f(U.L,l[0],l[1],l[2],l[3]);gl.uniform3f(U.I,l[4],l[5],l[6])}gl.drawArrays(gl.TRIANGLES,0,3);g.getContext('2d').drawImage(cv,0,0)})};
 /* 30 frames a second, and only while a tile can be seen */
 const loop=n=>{if(!cv||!document.querySelector('#main .fx-g')){on=false;return}requestAnimationFrame(loop);if(n-last<32)return;const dt=Math.min(n-last,60);last=n;if(document.hidden||!$('#lock').hidden)return;if(!still()){t+=dt/700;paint()}};
 return()=>{const L=tiles();if(!L.length||bad)return;if(!cv)make();if(!cv)return;L.forEach(e=>{if(e.querySelector('.fx-g'))return;const g=document.createElement('canvas');g.className='fx-g';g.setAttribute('aria-hidden','true');e.prepend(g)});paint();if(!on){on=true;requestAnimationFrame(loop)}}})();

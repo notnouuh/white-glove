@@ -24,18 +24,31 @@ portInc=L=>(L||S.hold).reduce((s,x)=>s+incOf(x),0),
 /* his own money in: the cost basis without the payouts that were put back in. A return in percent is measured against this */
 putIn=(L=S.hold)=>{const c=portCost(ncOf(L)),n=c-L.reduce((s,x)=>s+pastOf(x)+distArr().filter(e=>String(e.hid)==String(x.id)&&(e.lid||e.don)).reduce((t,e)=>t+(e.amt||0),0),0);return n>0?n:c},
 dayAdd=x=>{if(isCash(x.t)||!(prevOf(x)>0))return 0;const L=lastTD();return distArr().filter(e=>String(e.hid)==String(x.id)&&e.d==L).reduce((s,e)=>s+(e.amt||0)+/* shares bought back that day did not fall with the rest */(e.lid||e.don?distSh(e)*(prevOf(x)-pxOf(x)):0),0)},
-distIcon=x=>{const c=Date.now()-30*864e5,E=distArr().filter(e=>String(e.hid)==String(x.id)&&new Date(e.d+'T12:00:00').getTime()>=c);return E.length?`<span class="dvi${E.some(e=>e.ri?distWait(e):!e.spx)?' new':''}" data-dist="${x.id}" title="Distribution paid">$</span>`:''};
+/* D or CG beside a holding, raised like a footnote. Black: it paid, and nothing was done with it yet. Grey: done, for a month after */
+distTy=e=>e.ty||(e.k=='cg'?'cg':'div'),
+distOf=x=>distArr().filter(e=>String(e.hid)==String(x.id)),
+distIcon=x=>{const c=dstr(new Date(Date.now()-30*864e5)),A=distOf(x),W=A.filter(distWait),E=W.length?W:A.filter(e=>e.d>=c);if(!E.length)return'';const T=[...new Set(E.map(e=>e.k=='est'?'Est':distTy(e)=='cg'?'CG':'D'))].sort().reverse();return`<span class="dvi${W.length?' new':''}" data-dist="${esc(x.id)}" title="${W.length?'Paid out. Press to add it':T[0]=='Est'?'A payout is likely. The amount is not posted yet':'Paid out, and added'}"><i>${T.join(' ')}</i></span>`},
+/* the same, for a closed account: something inside it paid out */
+distDot=L=>{const n=L.filter(h=>distOf(h).some(distWait)).length;return n?`<u class="updot" title="${n==1?'A holding':n+' holdings'} paid out"></u>`:''},
+/* every payout that waits, one a holding */
+distPend=()=>S.hold.filter(h=>distOf(h).some(distWait)),
+/* each one is said once, as Payday is */
+distTell=()=>{if(!$('#lock').hidden)return;let n=0;distPend().forEach(h=>{const E=distOf(h).filter(e=>distWait(e)&&!e.nt);if(!E.length)return;E.forEach(e=>e.nt=1);n=1;const a=((S.acl||[]).find(x=>String(x.id)==String(acctOf(h)))||{}).name||'account';notify(h.t+' paid '+(E.some(e=>distTy(e)=='cg')?'a capital gain':'a dividend'),'Add it to your '+a+'.','dist:'+h.id)});if(n)save()};
 /* A payout inside a 401(k) or Roth comes back as shares. Until the fund posts the amount, a one-day fall well past what the world market did (VT) is held as an estimate, so it never reads as a loss; the posted amount then takes its place.
    Shares are never added without asking, because the count may already include them */
-const distWait=e=>!!e.ri&&!e.lid&&!e.don,
+const distDone=e=>!!(e.lid||e.spx||e.don||e.csh),distWait=e=>e.k!='est'&&!distDone(e),
 distEst=(c,m)=>{const O=[],D=c&&c.t?c.t.map(t=>dstrET(t)):[],M={};if(!m||!m.t)return O;m.t.forEach((t,i)=>{if(i&&m.c[i-1]>0)M[dstrET(t)]=m.c[i]/m.c[i-1]-1});for(let i=1;i<D.length;i++){const r=M[D[i]];if(r==null||!(c.c[i-1]>0))continue;const g=c.c[i]/c.c[i-1]-1;if(g-r<-.02)O.push({d:D[i],a:+(c.c[i-1]*(1+r)-c.c[i]).toFixed(3),k:'est'})}return O},
 dstrET=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}),
 distTake=(H,t,ev,nav)=>{let ch=0;const real=new Set(ev.filter(v=>v.k!='est').map(v=>v.d));
  for(const v of ev){if(!(v.a>0)||v.d<S.distFrom||v.d>today()||(v.k=='est'&&real.has(v.d)))continue;H.filter(h=>h.t==t).forEach(h=>{const ri=distSkip(h),mine=distArr().filter(e=>String(e.hid)==String(h.id)&&e.d==v.d);if(v.k=='est'&&(!ri||mine.length))return;if(mine.some(e=>e.k==v.k))return;const sh=h.lots&&h.lots.length?h.lots.filter(l=>!l.date||l.date<v.d).reduce((s,l)=>s+(+l.sh||0),0):h.sh;if(!(sh>0))return;const e={id:uid(),hid:h.id,t,d:v.d,k:v.k,ps:v.a,sh:r3(sh),amt:Math.round(sh*v.a*100)/100};
-  if(ri){e.ri=1;if(nav[v.d]>0)e.nav=nav[v.d];const old=mine.filter(q=>q.k=='est');if(old.some(q=>q.don)||mine.some(q=>q.don))e.don=1;if(old.length)S.dist=S.dist.filter(q=>!old.includes(q))}distArr().push(e);ch=1})}return ch};
+  /* the price source files a fund's capital gains under dividends. One that is more than 2% of the price is taken for a gain; it can be switched, and the sums are the same either way */
+  {const px=nav[v.d]||pxOf(h);if(nav[v.d]>0)e.nav=nav[v.d];if(v.k=='div'&&/^[A-Z]{4}X$/.test(t)&&px>0&&v.a/px>.02)e.ty='cg'}
+  if(ri){e.ri=1;const old=mine.filter(q=>q.k=='est');if(old.some(q=>q.don)||mine.some(q=>q.don))e.don=1;if(old.length)S.dist=S.dist.filter(q=>!old.includes(q))}distArr().push(e);ch=1})}return ch};
 let distAt=0,distM=null;
-async function loadDist(){if(!wg.pxDiv)return;const H=S.hold.filter(h=>/^[A-Z]{4}X$/.test(h.t)&&!isCash(h.t)&&!h.src);if(!H.length)return;if(!S.distFrom){S.distFrom=today();save()}
- let ch=0;const est=Date.now()-distAt>36e5;for(const t of [...new Set(H.map(h=>h.t))]){let ev=[],nav={};try{ev=(await wg.pxDiv(t))||[]}catch(e){logError('dist',e)}
-  if(H.some(h=>h.t==t&&distSkip(h))&&(est||ev.length)){try{if(est||!distM){distM=await wg.pxChart('VT','1mo');distAt=Date.now()}const c=await wg.pxChart(t,'1mo');if(c&&c.t){c.t.forEach((x,i)=>nav[dstrET(x)]=c.c[i]);ev=[...ev,...distEst(c,distM)]}}catch(e){logError('dist',e)}}
+/* funds, ETFs and stocks alike, each asked about every 20 minutes at most */
+const distN={};
+async function loadDist(){if(!wg.pxDiv)return;const H=S.hold.filter(h=>!isCash(h.t)&&!h.src);if(!H.length)return;if(!S.distFrom){S.distFrom=today();save()}
+ let ch=0;const est=Date.now()-distAt>36e5;for(const t of [...new Set(H.map(h=>h.t))]){if(Date.now()-(distN[t]||0)<12e5)continue;distN[t]=Date.now();let ev=[],nav={};const mf=/^[A-Z]{4}X$/.test(t)&&H.some(h=>h.t==t&&distSkip(h));try{ev=((await wg.pxDiv(t))||[]).filter(v=>v.d>=S.distFrom)}catch(e){logError('dist',e)}
+  if(mf&&est||ev.length){try{if(mf&&(est||!distM)){distM=await wg.pxChart('VT','1mo');distAt=Date.now()}const c=await wg.pxChart(t,ev.some(v=>v.d<addDays(today(),-27))?'3mo':'1mo');if(c&&c.t){c.t.forEach((x,i)=>nav[dstrET(x)]=c.c[i]);if(mf)ev=[...ev,...distEst(c,distM)]}}catch(e){logError('dist',e)}}
   if(distTake(H,t,ev,nav))ch=1}
- if(ch){save();if(['port','overview','fin'].includes(tab))render()}}
+ if(ch){save();if(['port','overview','fin'].includes(tab))render()}distTell()}

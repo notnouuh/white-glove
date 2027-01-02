@@ -206,7 +206,7 @@ ipcMain.handle('px:get', async (_e, list) => {
 
 /* ---- live charts (public data) ---- */
 const UA = { 'user-agent': 'Mozilla/5.0' };
-const RMAP = { '1d': ['1d', '5m'], '5d': ['5d', '30m'], '1mo': ['1mo', '1d'], '6mo': ['6mo', '1d'], '1y': ['1y', '1d'], '10y': ['10y', '1wk'], '5dd': ['5d', '1d'], ytd: ['ytd', '1d'] };
+const RMAP = { '1d': ['1d', '5m'], '5d': ['5d', '30m'], '1mo': ['1mo', '1d'], '3mo': ['3mo', '1d'], '6mo': ['6mo', '1d'], '1y': ['1y', '1d'], '10y': ['10y', '1wk'], '5dd': ['5d', '1d'], ytd: ['ytd', '1d'] };
 const cleanSym = s => String(s || '').toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '');
 ipcMain.handle('px:chart', async (_e, sym, range) => {
   try {
@@ -242,7 +242,7 @@ ipcMain.handle('px:div', async (_e, sym) => {
     sym = cleanSym(sym); if (!sym) return [];
     for (const h of ['query1', 'query2']) {
       try {
-        const res = await tfetch('https://' + h + '.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=1mo&interval=1d&events=div%7CcapitalGain', { headers: UA });
+        const res = await tfetch('https://' + h + '.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=3mo&interval=1d&events=div%2Csplits%2CcapitalGains', { headers: UA });
         if (!res.ok) continue;
         const j = await res.json(), x = j.chart && j.chart.result && j.chart.result[0], ev = (x && x.events) || {}, out = [];
         const ymd = ts => new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
