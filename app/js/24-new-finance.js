@@ -55,7 +55,7 @@ let nfMt=0;addEventListener('resize',()=>{clearTimeout(nfMt);nfMt=setTimeout(()=
 /* ---- Asset Allocation: a solid donut. Choosing an account turns its piece to the top, where it swells while the others thin out and step back.
    It is drawn on one canvas that is kept and put back after each render, so nothing restarts; it only draws while something moves.
    While amounts are hidden every piece is the same size, so the shape gives nothing away ---- */
-const nfHue=(n,i)=>/401/.test(n)?'#5b4bff':/roth/i.test(n)?'#a48cff':/sav/i.test(n)?'#00a3ff':/brok|indiv/i.test(n)?'#2f6bff':/hsa/i.test(n)?'#7ec8ff':['#2a3fd6','#7ec8ff','#c3b5ff','#b9d0ff'][i%4],
+const nfHue=(n,i)=>n!='Other'&&['#00a3ff','#2f6bff','#5b4bff','#8f6bff','#bd8cff','#f08bd0'][i]||'#c9ccd6',
 nfUsd=()=>S.alu=='usd',nfUsdSet=()=>{S.alu=nfUsd()?'pct':'usd';save()},
 /* id: its slot, title, ey: its eye, all: what the middle says for everything, usd and flip: the unit, rows: [name, amount], hue: the colour of a row, none: when there is nothing */
 nfDonut=({id,title,ey,all,usd,flip,rows,hue,none})=>{const TAU=Math.PI*2,Z=270;let N=null,x,cv,S=[],cur=null,hov=null,raf=0,last=0,t0=-1e9,p0=0,R=0,open=true,shown=0,cr=0,said='',fresh=true;const rr={v:0,s:0},q=k=>N.querySelector(k);
