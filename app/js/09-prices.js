@@ -16,7 +16,7 @@ setInterval(()=>{if(!document.hidden&&$('#lock').hidden)refreshPx(true)},300000)
 
 /* Fund distributions: detect ex-dates, keep Today's Gain and Total Gain honest */
 const distArr=()=>(S.dist=S.dist||[]),
-distSkip=h=>{const k=((S.acl||[]).find(a=>String(a.id)==String(h.acct))||{}).kind;return k=='401k'||k=='roth'},
+distSkip=h=>{const k=((S.acl||[]).find(a=>String(a.id)==String(h.acct))||{}).kind;return k=='401k'||k=='roth'||k=='hsa'},
 incOf=x=>x&&x.id!=null?distArr().filter(e=>String(e.hid)==String(x.id)).reduce((s,e)=>s+(e.amt||0),0):0,
 portInc=L=>(L||S.hold).reduce((s,x)=>s+incOf(x),0),
 dayAdd=x=>{if(isCash(x.t)||!(prevOf(x)>0))return 0;const L=lastTD();return distArr().filter(e=>String(e.hid)==String(x.id)&&e.d==L).reduce((s,e)=>s+(e.amt||0)+/* shares bought back that day did not fall with the rest */(e.lid||e.don?distSh(e)*(prevOf(x)-pxOf(x)):0),0)},
