@@ -98,7 +98,7 @@ type=n=>{const a=(S.accts||[]).find(x=>String(x.id)==n.dataset.amt);if(!a||n.par
  i.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')done(true);if(e.key=='Escape')done(false)};i.onblur=()=>done(true);i.onclick=e=>e.stopPropagation()};
 /* ---- net worth ---- */
 const nwK=()=>S.nwt==null?2:+S.nwt,
-worth=turn=>{const NW=netWorth(),open=rvG('s-nw'),y=nwChg(nwK()),e=q('.fx-nwt .nf-sp'),n=q('.fx-n'),ok=y&&!y.soon;roll(q('.fx-nwt .fx-v'),NW.tot,open,40);e.hidden=!y||!!y.soon;n.hidden=!e.hidden;if(!ok){n.textContent=y?'Data available February 1':'No change recorded yet';return}
+worth=turn=>{const NW=netWorth(),open=rvG('s-nw'),y=nwChg(nwK()),e=q('.fx-nwt .nf-sp'),n=q('.fx-n'),ok=y&&!y.soon;roll(q('.fx-nwt .fx-v'),NW.tot,open,40);e.hidden=!y||!!y.soon;n.hidden=!e.hidden;if(!ok){n.textContent=y?'Data available Monday':'No change recorded yet';return}
  const p=Math.abs(y.p),t=!open?'\u2022\u2022\u2022':S.nwu=='usd'?'$'+Math.abs(Math.round(y.d)).toLocaleString('en-US'):p.toLocaleString('en-US',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';nfSay(e,t,NFR[nwK()][0],open&&y.d<0,turn||0)};
 /* every eye blinks when its section is shown or hidden */
 const eyes=()=>[...(R?Q('.fx-et'):[]),...document.querySelectorAll(':is(.fxl,.pt) .aow .fx-et')].forEach(e=>{const g=e.dataset.geye,o=rvG(g);let was=e.getAttribute('aria-checked');
