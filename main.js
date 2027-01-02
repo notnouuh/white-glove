@@ -30,7 +30,9 @@ function freeSize() { const room = screen.getDisplayMatching(win.getNormalBounds
 function saveState() {
   try {
     if (!win || win.isDestroyed() || win.isMinimized() || win.isFullScreen()) return;
-    atomicWrite(stateFile(), JSON.stringify({ bounds: win.getNormalBounds(), max: win.isMaximized(), base }));
+    // Snapped to part of the screen, the "normal" size is still the one from before the snap, so the size on screen is what counts unless it is maximized.
+    const max = win.isMaximized();
+    atomicWrite(stateFile(), JSON.stringify({ bounds: max ? win.getNormalBounds() : win.getBounds(), max, base }));
   } catch {}
 }
 const trusted = e => { try { return new URL(e.senderFrame.url).protocol === 'file:'; } catch { return false; } };
@@ -53,6 +55,7 @@ function create() {
     win.webContents.on('render-process-gone', (_e, d) => { logC('render-process-gone ' + (d && d.reason)); const now = Date.now(); crashes.push(now); while (crashes.length && now - crashes[0] > 60000) crashes.shift(); if (crashes.length <= 3 && win && !win.isDestroyed()) setTimeout(() => { try { win.reload(); } catch {} }, 500); });
     let hung = false; win.on('unresponsive', () => { hung = true; logC('unresponsive'); setTimeout(() => { try { if (hung && win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); } catch {} }, 20000); }); win.on('responsive', () => { hung = false; }); }
   base = readBase(); freeSize();
+  if (st) win.setBounds(st.bounds); // again once it is open: on a second monitor with its own scaling the first one can come out a different size
   if (st && st.max) win.maximize();
   if (!process.env.WG_SHOT) { let t = null; const sv = () => { clearTimeout(t); t = setTimeout(saveState, 400); }; ['move', 'resize', 'maximize', 'unmaximize'].forEach(ev => win.on(ev, sv)); win.on('close', saveState); }
   win.loadFile(path.join(__dirname, 'app', 'index.html'), process.env.WG_SHOT ? { query: { nosplash: '1' } } : undefined);

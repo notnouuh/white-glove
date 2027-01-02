@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- The Sentence: type anything on Overview and it files itself. Local rules only: no AI, no key, no internet. ---------- */
 const SNM=['january','february','march','april','may','june','july','august','september','october','november','december'],SNW=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],
-SNP=[['overview','overview|home|dashboard'],['fin','finances?|money|net worth|accounts?'],['inv','investments?|portfolio|roth|401\\(?k\\)?'],['charts','(?:live )?charts?'],['nut','nutrition|macros?|calories'],['lift','lifting|lifts?|gym|workouts?'],['body','(?:body )?weight'],['labs','labs?|blood ?work'],['proto','protocol|meds|medications?'],['cfg','settings']];
+SNP=[['overview','overview|home|dashboard'],['fin','finances?|money|net worth|accounts?'],['port','investments?|portfolio|roth|401\\(?k\\)?'],['charts','(?:live )?charts?'],['nut','nutrition|macros?|calories'],['lift','lifting|lifts?|gym|workouts?'],['body','(?:body )?weight'],['labs','labs?|blood ?work'],['proto','protocol|meds|medications?'],['cfg','settings']];
 let SNT='',SND=null,SNR=null,SNI=0,SNH=0;
 const snCap=t=>t.charAt(0).toUpperCase()+t.slice(1),snLb=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:2}),
 snDay=(ds,tm)=>{const d=parseD(ds),y=d.getFullYear()!=new Date().getFullYear()&&Math.abs(d-Date.now())>18e9;return d.toLocaleDateString('en-US',Object.assign({weekday:'long',month:'long',day:'numeric'},y?{year:'numeric'}:{}))+(tm?', '+wfT(tm):'')},
