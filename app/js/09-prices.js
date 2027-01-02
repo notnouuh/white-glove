@@ -17,8 +17,12 @@ setInterval(()=>{if(!document.hidden&&$('#lock').hidden)refreshPx(true)},300000)
 /* Fund distributions: detect ex-dates, keep Today's Gain and Total Gain honest */
 const distArr=()=>(S.dist=S.dist||[]),
 distSkip=h=>{const k=((S.acl||[]).find(a=>String(a.id)==String(h.acct))||{}).kind;return k=='401k'||k=='roth'||k=='hsa'},
-incOf=x=>x&&x.id!=null?distArr().filter(e=>String(e.hid)==String(x.id)).reduce((s,e)=>s+(e.amt||0),0):0,
+/* what a holding paid out before it was added here, as he typed it in, entry by entry */
+pastOf=x=>(+x.po||0)+(x.lots||[]).reduce((s,l)=>s+(+l.po||0),0),
+incOf=x=>x&&x.id!=null?pastOf(x)+distArr().filter(e=>String(e.hid)==String(x.id)).reduce((s,e)=>s+(e.amt||0),0):0,
 portInc=L=>(L||S.hold).reduce((s,x)=>s+incOf(x),0),
+/* his own money in: the cost basis without the payouts that were put back in. A return in percent is measured against this */
+putIn=(L=S.hold)=>{const c=portCost(ncOf(L)),n=c-L.reduce((s,x)=>s+pastOf(x)+distArr().filter(e=>String(e.hid)==String(x.id)&&(e.lid||e.don)).reduce((t,e)=>t+(e.amt||0),0),0);return n>0?n:c},
 dayAdd=x=>{if(isCash(x.t)||!(prevOf(x)>0))return 0;const L=lastTD();return distArr().filter(e=>String(e.hid)==String(x.id)&&e.d==L).reduce((s,e)=>s+(e.amt||0)+/* shares bought back that day did not fall with the rest */(e.lid||e.don?distSh(e)*(prevOf(x)-pxOf(x)):0),0)},
 distIcon=x=>{const c=Date.now()-30*864e5,E=distArr().filter(e=>String(e.hid)==String(x.id)&&new Date(e.d+'T12:00:00').getTime()>=c);return E.length?`<span class="dvi${E.some(e=>e.ri?distWait(e):!e.spx)?' new':''}" data-dist="${x.id}" title="Distribution paid">$</span>`:''};
 /* A payout inside a 401(k) or Roth comes back as shares. Until the fund posts the amount, a one-day fall well past what the world market did (VT) is held as an estimate, so it never reads as a loss; the posted amount then takes its place.
