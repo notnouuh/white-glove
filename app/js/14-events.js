@@ -31,7 +31,7 @@ if(e.target.closest&&e.target.closest('[data-cext]')){CH.ext=CH.ext!==true;rende
 function act(a,b){switch(a){
  case 'bell':npToggle();break;case 'ntest':notify('Test notification','This is how White Glove alerts will look.');break;
  case 'hide':if(EV()){toast('Go to Settings to show values');break}if(REVEAL){REVEAL=false;armHide();render()}else askPw(()=>{REVEAL=true;armHide();render()});break;
- case 'rwe':rothModal();break;case 'k4add':k4Modal();break;case 'projreal':{const P=S.proj=S.proj||{};P.real=b.dataset.v=='1';save();render();break}case 'rvnow':if(EV()){toast('Go to Settings to show values');break}if(RVP){RVP=false;armHide();render();break}askPw(()=>{RVP=true;armHide();render();toast('Timer paused. Amounts stay visible until you hide them.')},{t:'Pause timer',d:'Enter your passcode to pause the timer. Amounts will stay visible until you hide them.',b:'Pause'});break;
+ case 'rtadd':rothModal();break;case 'k4add':k4Modal();break;case 'projreal':{const P=S.proj=S.proj||{};P.real=b.dataset.v=='1';save();render();break}
  case 'side':document.body.classList.toggle('nosb');renderTB();break;
  case 'chat':document.body.classList.toggle('chat');renderTB();if(document.body.classList.contains('chat'))setTimeout(()=>$('#cf input').focus(),50);break;
  case 'home':document.body.classList.remove('chat');go('overview');break;

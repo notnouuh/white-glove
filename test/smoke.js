@@ -11,6 +11,7 @@ const phrases = fs.readFileSync(path.join(__dirname, 'fixtures', 'sentence.json'
 const js = `(async()=>{const errs=[];window.addEventListener('error',e=>errs.push(e.message+' @'+e.lineno));window.addEventListener('unhandledrejection',e=>errs.push('promise: '+(e.reason&&e.reason.message||e.reason)));
 const w=ms=>new Promise(r=>setTimeout(r,ms));
 try{unlock();}catch(e){}
+for(const t of ['nut','lift','body','labs','proto']){go(t);await w(60);if(document.querySelectorAll('#main .pt-0').length!=PHT[t].length)errs.push(t+' is not showing its empty tiles')}OLDP=true;
 for(const t of ['overview','fin','port','charts','nut','lift','body','labs','proto']){try{go(t);await w(250);if(!document.querySelector('#main').innerText.trim())errs.push('empty tab '+t)}catch(e){errs.push(t+': '+e.message)}}
   setOpen();for(const x of SETS)if(x){SSEC=x[0];setPaint();if(!document.querySelector('.set-p').innerText.trim())errs.push('settings '+x[1]+' is empty')}setClose();await w(250);if(document.querySelector('.set-o'))errs.push('settings did not close');
 const esc=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));

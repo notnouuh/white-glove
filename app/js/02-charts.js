@@ -9,19 +9,23 @@ const barW=p=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,p))}%"
 const stat=(v,s,c)=>`<div class="v ${c||''}">${v}</div>${s?`<div class="s">${s}</div>`:''}`;
 
 const ACCTS=[['all','All Accounts'],['401k','401(k)'],['roth','Roth IRA'],['brok','Brokerage']];
-const LIMS={2025:{ira:7000,k4:23500},2026:{ira:7500,k4:24500},2027:{ira:7500,k4:25500}},limYrs=()=>Object.keys(LIMS).map(Number).sort((a,b)=>a-b),limOf=(y,k)=>{const ks=limYrs(),yy=ks.filter(q=>q<=y).pop()||ks[0];return LIMS[yy][k]},fdt=d=>{const[y,m,x]=String(d||'').split('-').map(Number);return y?new Date(y,m-1,x):null},stepD=(d,cf,ad)=>{const x=new Date(d),mo=n=>{const dd=ad||x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(dd,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))};if(cf=='w')x.setDate(x.getDate()+7);else if(cf=='b')x.setDate(x.getDate()+14);else if(cf=='s')x.setDate(x.getDate()+15);else if(cf=='q')mo(3);else if(cf=='y')x.setFullYear(x.getFullYear()+1);else mo(1);return x};
+const LIMS={2025:{ira:7000,k4:23500},2026:{ira:7500,k4:24500},2027:{ira:7500,k4:25500}},limYrs=()=>Object.keys(LIMS).map(Number).sort((a,b)=>a-b),limOf=(y,k)=>{const ks=limYrs(),yy=ks.filter(q=>q<=y).pop()||ks[0];return LIMS[yy][k]},fdt=d=>{const[y,m,x]=String(d||'').split('-').map(Number);return y?new Date(y,m-1,x):null};
 const FYK={roth:{a:'a27',f:'f27',s:'d27s',n:'d27n',e:'d27e'},k401:{a:'a27',f:'f27',m:'m27'}},FYD={roth:{a:0,f:'m',s:'',n:'',e:''},k401:{a:0,f:'b',m:0}},
-fyYears=kind=>{const y=new Date().getFullYear();return y>=2027?[y]:[]},
+
 fyGet=(kind,yr)=>{const R=S[kind]||{};if(yr==2027){const o={};for(const k in FYK[kind]){const v=R[FYK[kind][k]];o[k]=v!=null?v:FYD[kind][k]}return o}const st=(R.y||{})[yr];if(st)return Object.assign({},FYD[kind],st);if(yr<=2020)return Object.assign({},FYD[kind]);const pv=fyGet(kind,yr-1),bump=d=>d?String(d).replace(/^\d{4}/,y=>+y+1):d;return kind=='roth'?{a:pv.a,f:pv.f,s:bump(pv.s),n:bump(pv.n),e:bump(pv.e)}:{a:pv.a,f:pv.f,m:pv.m}},
 fySet=(kind,yr,k,v)=>{const R=S[kind]=S[kind]||{};if(yr==2027)R[FYK[kind][k]]=v;else{R.y=R.y||{};if(!R.y[yr])R.y[yr]=Object.assign({},fyGet(kind,yr));R.y[yr][k]=v}};
 
 const k4Arr=()=>{if(!Array.isArray(S.k4l))S.k4l=[];return S.k4l},k4Cfg=()=>{S.k4c=S.k4c||{};return S.k4c},
 k4Tot=y=>{const R=S.k401||{};let e=y==2026?(R.c26||0):0,m=y==2026?(R.m26||0):0;k4Arr().forEach(x=>{if(String(x.d).slice(0,4)==String(y)){e+=x.e||0;m+=x.m||0}});return{e,m}},
 k4Last=d=>{d=d||today();const a=fdt(k4Cfg().anchor),t=fdt(d);if(!a||!t)return null;const df=Math.round((t-a)/864e5);if(df<0)return null;const x=new Date(a);x.setDate(a.getDate()+df-df%14);return dstr(x)};
-const k4Due=()=>{const l=k4Last();if(!l)return null;const t=today();if(l==t&&new Date().getHours()<7)return null;if(k4Arr().some(x=>x.d>=l))return null;return l};
-function k4Pay(){const l=k4Due(),c=k4Cfg();if(!l||document.hidden||!$('#lock').hidden)return;if(c.note!==l){c.note=l;notify('Payday: log your 401(k) contribution','Tap to add this paycheck.')}if(c.shown!==l&&!document.getElementById('k4mod')&&!document.querySelector('.ovl:not(.out,.okm),#hmod,#rmod,#amod,.mdl')){c.shown=l;save();k4Modal()}}
-function rothYear(){const Y=new Date().getFullYear();if(Y<2027||document.hidden||!$('#lock').hidden)return;if(!(S.acl||[]).some(a=>a.kind=='roth'||/roth/i.test(a.name||'')))return;if(fyGet('roth',Y).a>0||S.rothn===Y)return;if(document.getElementById('rmod2')||document.querySelector('.ovl:not(.out,.okm),#hmod,#rmod,#amod,.mdl'))return;S.rothn=Y;save();notify('New year: set up your Roth IRA','Add your '+Y+' contribution or a schedule.');rothModal()}
-setInterval(k4Pay,6e4);setTimeout(k4Pay,3000);window.addEventListener('focus',()=>setTimeout(k4Pay,300));setInterval(rothYear,6e4);setTimeout(rothYear,3500);window.addEventListener('focus',()=>setTimeout(rothYear,400));
+/* the payday that still has to be logged: the last one, or the one before it if that was missed. Each counts until the next comes */
+const k4Due=()=>{const l=k4Last();if(!l)return null;const has=p=>k4Arr().some(x=>x.e>0&&x.d>=p&&x.d<addDays(p,14)),b=addDays(l,-14),now=l==today()&&new Date().getHours()<7;if(b>=k4Cfg().anchor&&!has(b))return b;return now||has(l)?null:l},
+/* what went into the Roth IRA, one entry each time */
+rtArr=()=>{if(!Array.isArray(S.rtl))S.rtl=[];return S.rtl};
+/* payday: the dot on the profile circle and one notification. Nothing opens by itself */
+/* until a paycheck says otherwise: every other Friday, from the second one that comes */
+function k4Pay(){const c=k4Cfg();if(!c.anchor){const t=today(),d=(5-fdt(t).getDay()+7)%7||7;c.anchor=addDays(t,d+7);save();if(tab=='port')ptBot()}bellUpd();const l=k4Due();if(!l||!$('#lock').hidden||c.note===l)return;c.note=l;notify('Payday','Log your 401(k) paycheck.','k4add')}
+setInterval(k4Pay,6e4);setTimeout(k4Pay,3000);window.addEventListener('focus',()=>setTimeout(k4Pay,300));
 
 
 
