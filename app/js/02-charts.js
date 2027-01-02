@@ -8,7 +8,7 @@ const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 const barW=p=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,p))}%"></i></div>`;
 const stat=(v,s,c)=>`<div class="v ${c||''}">${v}</div>${s?`<div class="s">${s}</div>`:''}`;
 
-const ACCTS=[['all','All Accounts'],['401k','401(k)'],['roth','Roth IRA'],['brok','Individual Brokerage']];
+const ACCTS=[['all','All Accounts'],['401k','401(k)'],['roth','Roth IRA'],['brok','Brokerage']];
 const LIMS={2025:{ira:7000,k4:23500},2026:{ira:7500,k4:24500},2027:{ira:7500,k4:25500}},limYrs=()=>Object.keys(LIMS).map(Number).sort((a,b)=>a-b),limOf=(y,k)=>{const ks=limYrs(),yy=ks.filter(q=>q<=y).pop()||ks[0];return LIMS[yy][k]},fdt=d=>{const[y,m,x]=String(d||'').split('-').map(Number);return y?new Date(y,m-1,x):null};
 const FYK={roth:{a:'a27',f:'f27',s:'d27s',n:'d27n',e:'d27e'},k401:{a:'a27',f:'f27',m:'m27'}},FYD={roth:{a:0,f:'m',s:'',n:'',e:''},k401:{a:0,f:'b',m:0}},
 
